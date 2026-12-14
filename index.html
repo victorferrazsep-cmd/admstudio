@@ -14407,6 +14407,26 @@ button.agendamento-finalizar-button *,
   display: none;
 }
 
+#homePage .home-brand-greeting {
+  order: 1;
+  min-width: 0;
+}
+
+#homePage .home-brand-greeting h1 {
+  margin: 0;
+  color: #17243a !important;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#homePage .home-brand-greeting p {
+  margin: 0.2rem 0 0;
+  color: #7b8798 !important;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
 .account-list-filter-label {
   display: block;
   margin-bottom: 0.5rem;
@@ -14817,6 +14837,10 @@ button.agendamento-finalizar-button *,
         </svg>
       </button>
       <img id="studioAppLogo" src="Assets/logo.png" alt="Logo Studio Sa Lopes" onerror="this.onerror=null;">
+      <div id="studioHomeGreeting" class="home-brand-greeting hidden" aria-live="polite">
+        <h1 id="studioHomeGreetingTitle"></h1>
+        <p>Seu talento merece uma boa gestão.</p>
+      </div>
     </div>
 
 <div class="grid gap-4 mb-5 home-metric-grid">
@@ -23266,6 +23290,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let studioAccessMonitor = null;
   let studioCatalogSetupStarted = false;
   const accountManagerNavigation = document.getElementById("gestaoContasNav");
+  const studioAppLogo = document.getElementById("studioAppLogo");
+  const studioHomeGreeting = document.getElementById("studioHomeGreeting");
+  const studioHomeGreetingTitle = document.getElementById("studioHomeGreetingTitle");
 
   function studioLoginStatusMessage(message, isError = false) {
     studioLoginStatus.textContent = message;
@@ -23282,11 +23309,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (mode === "recovery") document.getElementById("studioRecoveryPassword").focus();
   }
 
+  function setStudioHomeGreeting(name) {
+    const nameParts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!nameParts.length) {
+      studioHomeGreeting.classList.add("hidden");
+      studioAppLogo.classList.remove("hidden");
+      return;
+    }
+
+    const displayName = nameParts.length > 1
+      ? `${nameParts[0]} ${nameParts[nameParts.length - 1]}`
+      : nameParts[0];
+    studioHomeGreetingTitle.textContent = `Olá, ${displayName}!`;
+    studioHomeGreeting.classList.remove("hidden");
+    studioAppLogo.classList.add("hidden");
+  }
+
   function limparAcessoStudio() {
     studioVerifiedAccessToken = null;
     studioAccessValidationPromise = null;
     window.clearInterval(studioAccessMonitor);
     studioAccessMonitor = null;
+    setStudioHomeGreeting("");
     accountManagerNavigation.classList.add("hidden");
     studioLoginScreen.classList.remove("hidden");
     studioLoginScreen.setAttribute("aria-hidden", "false");
@@ -23340,6 +23384,14 @@ document.addEventListener("DOMContentLoaded", () => {
       window.clearInterval(studioAccessMonitor);
       studioAccessMonitor = null;
       accountManagerNavigation.classList.toggle("hidden", !data.isManager);
+      setStudioHomeGreeting(data.isManager
+        ? ""
+        : data.profile?.nome ||
+          session.user.user_metadata?.nome ||
+          session.user.user_metadata?.full_name ||
+          session.user.user_metadata?.name ||
+          session.user.email?.split("@")[0] ||
+          "Cliente");
       studioLoginScreen.classList.add("hidden");
       studioLoginScreen.setAttribute("aria-hidden", "true");
       if (!studioCatalogSetupStarted) {
