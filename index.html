@@ -41,6 +41,14 @@
   const APP_AUTH_REDIRECT_URL = "https://victorferrazsep-cmd.github.io/admstudio/";
   const STUDIO_PUSH_PUBLIC_KEY = "BMOn0x5XBpeFfJtWPGnEaMcHVVW2wWHw2qQnYT2bzvHA2VWcMm05idPUJv7iZ3Qhwek89tg29qvI5yPzJDSaioY";
 
+  function getStudioEmailErrorMessage(error, fallback) {
+    const message = typeof error?.message === "string" ? error.message : "";
+    if (/email rate limit exceeded/i.test(message)) {
+      return "O limite de envio de e-mails foi atingido. Aguarde alguns minutos antes de tentar novamente.";
+    }
+    return message || fallback;
+  }
+
   if (SUPABASE_URL.includes('COLE_AQUI') || SUPABASE_ANON_KEY.includes('COLE_AQUI')) {
     console.warn('Configure SUPABASE_URL e SUPABASE_ANON_KEY no index.html.');
   }
@@ -5575,7 +5583,8 @@ button:active:not(:disabled) {
     min-height: 0;
   }
 
-  #clientesPage .status-filter-option span {
+  #clientesPage .status-filter-option span,
+  #gestaoContasPage .status-filter-option span {
     height: 2.25rem;
     min-height: 2.25rem;
     padding: 0.4rem 0.7rem;
@@ -5951,15 +5960,18 @@ button:active:not(:disabled) {
     justify-content: flex-start;
   }
 
-  #clientesPage .status-filter-options {
+  #clientesPage .status-filter-options,
+  #gestaoContasPage .status-filter-options {
     gap: 0.3rem;
   }
 
-  #clientesPage .status-filter-option {
+  #clientesPage .status-filter-option,
+  #gestaoContasPage .status-filter-option {
     display: inline-flex;
   }
 
-  #clientesPage .status-filter-option span {
+  #clientesPage .status-filter-option span,
+  #gestaoContasPage .status-filter-option span {
     height: 2rem;
     min-height: 2rem;
     padding: 0.3rem 0.55rem;
@@ -13260,7 +13272,8 @@ select:focus {
   text-decoration: none !important;
 }
 
-#clientesPage .status-filter-option span {
+#clientesPage .status-filter-option span,
+#gestaoContasPage .status-filter-option span {
   border-color: #e5e9ee;
   background: #ffffff;
   color: #647184;
@@ -13270,13 +13283,15 @@ select:focus {
   color: #566276 !important;
 }
 
-#clientesPage .status-filter-option input:checked + span {
+#clientesPage .status-filter-option input:checked + span,
+#gestaoContasPage .status-filter-option input:checked + span {
   border-color: #08a45b;
   background: #08a45b;
   color: #ffffff;
 }
 
-#clientesPage .status-filter-option input:focus-visible + span {
+#clientesPage .status-filter-option input:focus-visible + span,
+#gestaoContasPage .status-filter-option input:focus-visible + span {
   outline-color: #08a45b;
 }
 
@@ -14326,54 +14341,6 @@ button.agendamento-finalizar-button *,
   margin-top: 30px;
 }
 
-body.studio-client-only #sidebar,
-body.studio-client-only #menuBtn,
-body.studio-client-only #sidebarBackdrop,
-body.studio-client-only main {
-  display: none !important;
-}
-
-.studio-client-portal {
-  position: fixed;
-  z-index: 9991;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow-y: auto;
-  padding: 1.25rem;
-  background: #f5f7f9;
-}
-
-.studio-client-portal-card {
-  width: min(100%, 28rem);
-  padding: 2rem;
-  border: 1px solid #edf0f3;
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 20px 60px rgba(23, 36, 58, 0.12);
-  color: #17243a;
-}
-
-.studio-client-portal-card > img {
-  display: block;
-  width: min(14rem, 100%);
-  max-height: 4.25rem;
-  margin: 0 auto 1.5rem;
-  object-fit: contain;
-}
-
-.studio-client-portal-card h1 {
-  margin: 0;
-  font-size: 1.25rem;
-  text-align: center;
-}
-
-.studio-client-portal-card > p {
-  color: #697586;
-  text-align: center;
-}
-
-.studio-client-profile,
 .account-details-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14381,7 +14348,6 @@ body.studio-client-only main {
   margin: 1.25rem 0;
 }
 
-.studio-client-profile > div,
 .account-details-list > div {
   min-width: 0;
   padding: 0.75rem;
@@ -14390,7 +14356,6 @@ body.studio-client-only main {
   background: #f8fafc;
 }
 
-.studio-client-profile dt,
 .account-details-list dt {
   margin-bottom: 0.2rem;
   color: #7b8798;
@@ -14398,23 +14363,12 @@ body.studio-client-only main {
   font-weight: 600;
 }
 
-.studio-client-profile dd,
 .account-details-list dd {
   margin: 0;
   overflow-wrap: anywhere;
   color: #17243a;
   font-size: 0.88rem;
   font-weight: 600;
-}
-
-.studio-client-portal-note {
-  color: #7b8798;
-  font-size: 0.78rem;
-}
-
-.studio-client-portal-card .studio-login-submit {
-  width: 100%;
-  margin-top: 0.75rem;
 }
 
 .account-management-header,
@@ -14443,15 +14397,27 @@ body.studio-client-only main {
 }
 
 .account-management-status {
-  min-height: 1.25rem;
-  margin: 0 0 0.5rem;
+  margin: 0.75rem 0 0;
   color: #586477;
   font-size: 0.82rem;
+  text-align: right;
+}
+
+.account-management-status:empty {
+  display: none;
+}
+
+.account-list-filter-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #566276;
+  font-weight: 600;
 }
 
 .account-list-count {
   color: #697586;
   font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .account-table-wrap {
@@ -14486,6 +14452,10 @@ body.studio-client-only main {
   background: #ffedaa;
 }
 
+.account-table tbody tr[data-account-user-row][data-account-blocked="true"] > td {
+  color: #9aa3af;
+}
+
 .account-user-name {
   display: block;
   color: #17243a;
@@ -14497,6 +14467,14 @@ body.studio-client-only main {
   margin-top: 0.15rem;
   color: #7b8798;
   font-size: 0.76rem;
+}
+
+.account-table tbody tr[data-account-user-row][data-account-blocked="true"] .account-user-name {
+  color: #7b8798;
+}
+
+.account-table tbody tr[data-account-user-row][data-account-blocked="true"] .account-user-email {
+  color: #a9b0ba;
 }
 
 .account-status-pill {
@@ -14672,11 +14650,6 @@ body.studio-client-only main {
 }
 
 @media (max-width: 560px) {
-  .studio-client-portal-card {
-    padding: 1.25rem;
-  }
-
-  .studio-client-profile,
   .account-details-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -14685,10 +14658,35 @@ body.studio-client-only main {
     align-items: flex-start;
   }
 
+  .account-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .account-signup-notifications li {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.2rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .page:not(#homePage) > .page-title-row,
+  #relatoriosPage > .reports-header {
+    box-sizing: border-box;
+    padding-left: 3.75rem !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1024px) {
+  #menuBtn {
+    top: calc(2rem + env(safe-area-inset-top, 0px)) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  #menuBtn {
+    top: calc(1.6875rem + env(safe-area-inset-top, 0px)) !important;
   }
 }
 
@@ -14765,21 +14763,6 @@ body.studio-client-only main {
     </form>
 
     <p id="studioLoginStatus" class="studio-login-status" role="status" aria-live="polite"></p>
-  </div>
-</section>
-
-<section id="studioClientPortal" class="studio-client-portal hidden" aria-labelledby="studioClientPortalTitle">
-  <div class="studio-client-portal-card">
-    <img src="./Assets/logo.png" alt="Logo do ADM Studio">
-    <h1 id="studioClientPortalTitle">Sua conta do ADM Studio</h1>
-    <p>Seu acesso foi aprovado. Esta área mostrará somente os dados da sua conta.</p>
-    <dl class="studio-client-profile">
-      <div><dt>Nome</dt><dd id="studioClientPortalName">—</dd></div>
-      <div><dt>E-mail</dt><dd id="studioClientPortalEmail">—</dd></div>
-      <div><dt>Telefone</dt><dd id="studioClientPortalPhone">—</dd></div>
-    </dl>
-    <p class="studio-client-portal-note">Os recursos da sua área serão adicionados aqui conforme forem definidos.</p>
-    <button id="studioClientLogout" class="studio-login-submit" type="button">Sair</button>
   </div>
 </section>
 
@@ -16284,7 +16267,7 @@ body.studio-client-only main {
       }
 
       window.addEventListener("studio-account-access", event => {
-        if (event.detail?.isManager) {
+        if (event.detail?.hasAppAccess) {
           void loadPlanningSettingsFromSupabase().catch(error => {
             console.error("Could not reload planning settings after account approval.", error);
             status.textContent = `Não foi possível sincronizar a configuração: ${error.message}`;
@@ -16676,7 +16659,7 @@ body.studio-client-only main {
 
       window.studioAnamneseSettingsReady = Promise.resolve();
       window.addEventListener("studio-account-access", event => {
-        if (!event.detail?.isManager) return;
+        if (!event.detail?.hasAppAccess) return;
         window.studioAnamneseSettingsReady = loadSettingsFromSupabase().catch(error => {
           console.error("Could not reload anamnesis settings after account approval.", error);
           status.textContent = `Não foi possível sincronizar: ${error.message}`;
@@ -17313,17 +17296,36 @@ body.studio-client-only main {
 
   <section id="gestaoContasPage" class="page hidden" aria-labelledby="gestaoContasTitle">
     <header class="page-title-row account-management-header">
-      <div>
-        <h1 id="gestaoContasTitle">Gestão de Contas</h1>
-        <p>Revise novos cadastros, acompanhe os acessos e gerencie as contas.</p>
-      </div>
+      <h1 id="gestaoContasTitle" class="page-heading">
+        <span class="page-heading-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
+        <span class="page-heading-copy">
+          <span class="page-heading-title">Gestão de Contas</span>
+          <span class="page-heading-subtitle">Revise novos cadastros, acompanhe os acessos e gerencie as contas.</span>
+        </span>
+      </h1>
       <button id="refreshAccountsButton" class="notification-icon-button account-refresh-button" type="button"
         aria-label="Atualizar lista de contas" title="Atualizar lista de contas">
         <i class="fas fa-rotate-right" aria-hidden="true"></i>
       </button>
     </header>
 
-    <p id="accountManagementStatus" class="account-management-status" role="status" aria-live="polite"></p>
+    <div class="mb-5 ml-4">
+      <label class="account-list-filter-label">Filtro por Status:</label>
+      <div class="status-filter-options" role="radiogroup" aria-label="Filtrar contas por situação">
+        <label class="status-filter-option">
+          <input type="radio" name="accountStatusFilter" value="all" checked>
+          <span>Todas</span>
+        </label>
+        <label class="status-filter-option">
+          <input type="radio" name="accountStatusFilter" value="active">
+          <span>Ativas</span>
+        </label>
+        <label class="status-filter-option">
+          <input type="radio" name="accountStatusFilter" value="blocked">
+          <span>Bloqueadas</span>
+        </label>
+      </div>
+    </div>
     <section class="card account-management-list" aria-labelledby="accountListTitle">
       <div class="account-list-heading">
         <div>
@@ -17346,6 +17348,7 @@ body.studio-client-only main {
         </table>
       </div>
       <p id="accountListEmpty" class="account-list-empty hidden">Nenhum usuário cadastrado.</p>
+      <p id="accountManagementStatus" class="account-management-status" role="status" aria-live="polite"></p>
     </section>
   </section>
 
@@ -18054,7 +18057,7 @@ async function carregarDadosFinanceiro() {
 }
 
 window.addEventListener("studio-account-access", event => {
-  if (event.detail?.isManager) void carregarDadosFinanceiro();
+  if (event.detail?.hasAppAccess) void carregarDadosFinanceiro();
 });
 
 function atualizarRelatorioFinanceiroPeriodo() {
@@ -23260,10 +23263,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let studioSignupInProgress = false;
   let studioVerifiedAccessToken = null;
   let studioAccessValidationPromise = null;
-  let studioClientAccessTimer = null;
+  let studioAccessMonitor = null;
   let studioCatalogSetupStarted = false;
   const accountManagerNavigation = document.getElementById("gestaoContasNav");
-  const studioClientPortal = document.getElementById("studioClientPortal");
 
   function studioLoginStatusMessage(message, isError = false) {
     studioLoginStatus.textContent = message;
@@ -23283,47 +23285,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function limparAcessoStudio() {
     studioVerifiedAccessToken = null;
     studioAccessValidationPromise = null;
-    window.clearInterval(studioClientAccessTimer);
-    studioClientAccessTimer = null;
-    document.body.classList.remove("studio-client-only");
-    studioClientPortal.classList.add("hidden");
+    window.clearInterval(studioAccessMonitor);
+    studioAccessMonitor = null;
     accountManagerNavigation.classList.add("hidden");
     studioLoginScreen.classList.remove("hidden");
     studioLoginScreen.setAttribute("aria-hidden", "false");
     window.dispatchEvent(new CustomEvent("studio-account-access", {
-      detail: { isManager: false, pendingCount: 0 }
+      detail: { isManager: false, hasAppAccess: false, pendingCount: 0 }
     }));
-  }
-
-  function exibirPortalCliente(session, profile) {
-    document.getElementById("studioClientPortalName").textContent =
-      profile?.nome || session.user.email || "Cliente";
-    document.getElementById("studioClientPortalEmail").textContent =
-      profile?.email || session.user.email || "—";
-    document.getElementById("studioClientPortalPhone").textContent =
-      profile?.telefone || "—";
-    document.body.classList.add("studio-client-only");
-    studioClientPortal.classList.remove("hidden");
-    accountManagerNavigation.classList.add("hidden");
-    studioLoginScreen.classList.add("hidden");
-    studioLoginScreen.setAttribute("aria-hidden", "true");
-    window.clearInterval(studioClientAccessTimer);
-    studioClientAccessTimer = window.setInterval(async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error) {
-        console.error("Não foi possível verificar a sessão do cliente.", error);
-        return;
-      }
-      await validarAcessoStudio(data.session, true);
-    }, 60_000);
   }
 
   async function validarAcessoStudio(session, force = false) {
     if (studioRecoveryMode) {
       studioLoginScreen.classList.remove("hidden");
       studioLoginScreen.setAttribute("aria-hidden", "false");
-      studioClientPortal.classList.add("hidden");
-      document.body.classList.remove("studio-client-only");
       return false;
     }
 
@@ -23350,7 +23325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const messages = {
           blocked: "Entre em contato com o administrador do ADM Studio. Obrigado",
           pending_approval: "Seu cadastro ainda aguarda a aprovação da gestora do ADM Studio. O acesso ao app será liberado assim que ela conceder as permissões.",
-          pending_confirmation: "Confirme seu e-mail pelo link enviado pelo Supabase. A gestora também precisa aprovar seu cadastro."
+          pending_confirmation: "Seu cadastro ainda está aguardando a aprovação da gestora do ADM Studio. O acesso será liberado após a aprovação."
         };
         await supabaseClient.auth.signOut();
         limparAcessoStudio();
@@ -23362,29 +23337,27 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
       }
 
-      window.clearInterval(studioClientAccessTimer);
-      studioClientAccessTimer = null;
-      if (data.isManager) {
-        document.body.classList.remove("studio-client-only");
-        studioClientPortal.classList.add("hidden");
-        accountManagerNavigation.classList.remove("hidden");
-        studioLoginScreen.classList.add("hidden");
-        studioLoginScreen.setAttribute("aria-hidden", "true");
-        if (!studioCatalogSetupStarted) {
-          studioCatalogSetupStarted = true;
-          void configurarCatalogoAgendamentos();
-        }
-        await atualizarSessaoAgenda(session);
-        window.dispatchEvent(new CustomEvent("studio-account-access", {
-          detail: { isManager: true }
-        }));
-      } else {
-        exibirPortalCliente(session, data.profile);
-        await atualizarSessaoAgenda(null);
-        window.dispatchEvent(new CustomEvent("studio-account-access", {
-          detail: { isManager: false }
-        }));
+      window.clearInterval(studioAccessMonitor);
+      studioAccessMonitor = null;
+      accountManagerNavigation.classList.toggle("hidden", !data.isManager);
+      studioLoginScreen.classList.add("hidden");
+      studioLoginScreen.setAttribute("aria-hidden", "true");
+      if (!studioCatalogSetupStarted) {
+        studioCatalogSetupStarted = true;
+        void configurarCatalogoAgendamentos();
       }
+      await atualizarSessaoAgenda(session);
+      window.dispatchEvent(new CustomEvent("studio-account-access", {
+        detail: { isManager: Boolean(data.isManager), hasAppAccess: true }
+      }));
+      studioAccessMonitor = window.setInterval(async () => {
+        const { data: currentSession, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) {
+          console.error("Não foi possível verificar a sessão do Studio.", sessionError);
+          return;
+        }
+        await validarAcessoStudio(currentSession.session, true);
+      }, 60_000);
       studioLoginStatusMessage("");
       return true;
     })();
@@ -23425,7 +23398,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (error) {
         if (error.code === "email_not_confirmed" || /email not confirmed/i.test(error.message || "")) {
           studioLoginStatusMessage(
-            "Confirme seu e-mail pelo link enviado pelo Supabase. O acesso também depende da aprovação da gestora.",
+            "Seu acesso está pendente. A gestora do ADM Studio precisa aprovar seu cadastro para liberar a entrada no app.",
             true
           );
           return;
@@ -23466,11 +23439,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       studioLoginStatusMessage("");
       await mostrarAviso(
-        "Cadastro enviado. A gestora do ADM Studio precisa aprová-lo primeiro. Em paralelo, confirme seu e-mail pelo link enviado pelo Supabase. O acesso será liberado quando os dois passos forem concluídos.",
+        "Cadastro enviado. Seu acesso ficará pendente até a aprovação da gestora do ADM Studio. Você poderá entrar no app após a aprovação.",
         { titulo: "Cadastro enviado", intent: "success" }
       );
     } catch (error) {
-      studioLoginStatusMessage(error.message || "Não foi possível criar sua conta.", true);
+      studioLoginStatusMessage(
+        getStudioEmailErrorMessage(error, "Não foi possível criar sua conta."),
+        true
+      );
     } finally {
       studioSignupInProgress = false;
       submit.disabled = false;
@@ -23492,7 +23468,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (error) throw error;
       studioLoginStatusMessage("Link enviado. Confira seu e-mail.");
     } catch (error) {
-      studioLoginStatusMessage(error.message || "Não foi possível enviar o link.", true);
+      studioLoginStatusMessage(
+        getStudioEmailErrorMessage(error, "Não foi possível enviar o link."),
+        true
+      );
     }
   });
 
@@ -23551,16 +23530,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     void validarAcessoStudio(data.session);
-  });
-
-  document.getElementById("studioClientLogout").addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) {
-      console.error("Não foi possível encerrar a sessão do cliente.", error);
-      return;
-    }
-    limparAcessoStudio();
-    await atualizarSessaoAgenda(null);
   });
 
   // --- MODAL DE AGENDAMENTO ---
@@ -25251,7 +25220,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let statusAtEditStart = "";
   let contactsReady = false;
   let contactsLoadPromise = null;
-  let managerAccess = false;
+  let appAccess = false;
   let planningSettings = { workingDays: 30, dailyContacts: 25, dayMode: "ajustavel" };
 
   const followupDays = {
@@ -25493,7 +25462,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function loadContacts() {
-    if (!managerAccess) return Promise.resolve();
+    if (!appAccess) return Promise.resolve();
     if (contactsLoadPromise) return contactsLoadPromise;
     contactsReady = false;
     addContactButton.disabled = true;
@@ -26309,8 +26278,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   window.addEventListener("studio-account-access", event => {
-    managerAccess = Boolean(event.detail?.isManager);
-    if (managerAccess) {
+    appAccess = Boolean(event.detail?.hasAppAccess);
+    if (appAccess) {
       void loadContacts();
     } else {
       contacts = [];
@@ -26331,6 +26300,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const usersTable = document.getElementById("accountUsersTable");
   const listCount = document.getElementById("accountListCount");
   const emptyList = document.getElementById("accountListEmpty");
+  const accountFilterInputs = [...document.querySelectorAll('input[name="accountStatusFilter"]')];
   const detailsDialog = document.getElementById("accountDetailsDialog");
   const passwordResetButton = document.getElementById("accountPasswordResetButton");
   const passwordResetStatus = document.getElementById("accountPasswordResetStatus");
@@ -26339,6 +26309,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedAccount = null;
   let summaryTimer = null;
   let loadingAccounts = null;
+  let accountFilter = "all";
 
   function invokeAccountAdmin(action, values = {}) {
     return supabaseClient.functions.invoke("studio-account-admin", {
@@ -26444,7 +26415,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (selectedAccount === account) {
         passwordResetStatus.dataset.error = "true";
         passwordResetStatus.textContent =
-          `Não foi possível enviar o link: ${error.message || "tente novamente."}`;
+          `Não foi possível enviar o link: ${getStudioEmailErrorMessage(error, "tente novamente.")}`;
       }
     } finally {
       if (selectedAccount === account) passwordResetButton.disabled = false;
@@ -26470,6 +26441,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const row = document.createElement("tr");
     row.dataset.accountUserRow = account.user_id;
     row.dataset.pendingApproval = String(requiresApproval(account));
+    row.dataset.accountBlocked = String(account.blocked);
     row.tabIndex = 0;
     row.addEventListener("click", () => showAccountDetails(account));
     row.addEventListener("keydown", event => {
@@ -26535,11 +26507,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return row;
   }
 
+  function accountMatchesFilter(account) {
+    if (accountFilter === "blocked") return Boolean(account.blocked);
+    if (accountFilter === "active") {
+      return !account.blocked &&
+        (account.is_manager || accountStatus(account).type === "active");
+    }
+    return true;
+  }
+
+  function renderAccountList() {
+    const filteredAccounts = accounts.filter(accountMatchesFilter);
+    usersTable.replaceChildren(...filteredAccounts.map(renderAccountRow));
+    listCount.textContent = `${filteredAccounts.length} usuário(s)`;
+    emptyList.classList.toggle("hidden", filteredAccounts.length > 0);
+    emptyList.textContent = accountFilter === "active"
+      ? "Nenhuma conta ativa."
+      : accountFilter === "blocked"
+        ? "Nenhuma conta bloqueada."
+        : "Nenhum usuário cadastrado.";
+    accountFilterInputs.forEach(input => {
+      input.checked = input.value === accountFilter;
+    });
+  }
+
   async function loadAccounts() {
     if (!isManager) return;
     if (loadingAccounts) return loadingAccounts;
 
-    status.textContent = "Carregando usuários...";
+    status.textContent = "";
     loadingAccounts = (async () => {
       const { data, error } = await invokeAccountAdmin("list_accounts");
       if (error) throw error;
@@ -26550,14 +26546,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (approvalPriority) return approvalPriority;
         return (a.nome || a.email).localeCompare(b.nome || b.email, "pt-BR");
       });
-      usersTable.replaceChildren(...accounts.map(renderAccountRow));
-      listCount.textContent = `${accounts.length} usuário(s)`;
-      emptyList.classList.toggle("hidden", accounts.length > 0);
+      renderAccountList();
       updatePendingBadge(data.pendingCount);
-      status.textContent = `Lista atualizada às ${new Intl.DateTimeFormat("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit"
-      }).format(new Date())}.`;
+      status.textContent = "";
     })();
 
     try {
@@ -26583,6 +26574,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   nav.addEventListener("click", () => {
     if (isManager) void loadAccounts();
+  });
+  accountFilterInputs.forEach(input => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      accountFilter = input.value;
+      renderAccountList();
+    });
   });
   document.getElementById("refreshAccountsButton").addEventListener("click", () => {
     void loadAccounts();
