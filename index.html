@@ -38,7 +38,7 @@
   // ===== CONFIGURAÇÃO DO SUPABASE =====
   const SUPABASE_URL = "https://pzejlrcxyqvouodszqhj.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_B34spDyLR2YJfii_2_Kdvg_DPrYhhGi";
-  const APP_AUTH_REDIRECT_URL = "https://victorferrazsep-cmd.github.io/studio1/index.html";
+  const APP_AUTH_REDIRECT_URL = "https://victorferrazsep-cmd.github.io/admstudio/";
   const STUDIO_PUSH_PUBLIC_KEY = "BMOn0x5XBpeFfJtWPGnEaMcHVVW2wWHw2qQnYT2bzvHA2VWcMm05idPUJv7iZ3Qhwek89tg29qvI5yPzJDSaioY";
 
   if (SUPABASE_URL.includes('COLE_AQUI') || SUPABASE_ANON_KEY.includes('COLE_AQUI')) {
@@ -11517,6 +11517,38 @@ body {
   transform: none;
 }
 
+#sidebar > .sidebar-logout-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 12px 13px;
+  color: #4c596b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+#sidebar > .sidebar-logout-button i {
+  width: 20px;
+  flex: 0 0 20px;
+  text-align: center;
+  font-size: 15px;
+}
+
+#sidebar > .sidebar-logout-button:hover,
+#sidebar > .sidebar-logout-button:focus-visible {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
 #menuBtn {
   display: none !important;
 }
@@ -14290,6 +14322,10 @@ button.agendamento-finalizar-button *,
   white-space: nowrap;
 }
 
+#studioLoginScreen .studio-login-status:not(:empty) {
+  margin-top: 30px;
+}
+
 body.studio-client-only #sidebar,
 body.studio-client-only #menuBtn,
 body.studio-client-only #sidebarBackdrop,
@@ -14390,28 +14426,20 @@ body.studio-client-only main {
 }
 
 .account-management-header h1,
-.account-list-heading h2,
-.account-management-notifications h2 {
+.account-list-heading h2 {
   margin: 0;
   color: #17243a;
 }
 
 .account-management-header p,
-.account-list-heading p,
-.account-management-notifications p {
+.account-list-heading p {
   margin: 0.3rem 0 0;
   color: #7b8798;
 }
 
-.account-management-notifications,
 .account-management-list {
   margin-bottom: 1rem;
   padding: 1rem;
-}
-
-.account-management-notifications {
-  display: grid;
-  gap: 0.75rem;
 }
 
 .account-management-status {
@@ -14419,31 +14447,6 @@ body.studio-client-only main {
   margin: 0 0 0.5rem;
   color: #586477;
   font-size: 0.82rem;
-}
-
-.account-signup-notifications {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.account-signup-notifications li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.55rem;
-  background: #edf8f2;
-  color: #315d46;
-  font-size: 0.8rem;
-}
-
-.account-signup-notifications time {
-  color: #697586;
-  white-space: nowrap;
 }
 
 .account-list-count {
@@ -14473,6 +14476,14 @@ body.studio-client-only main {
 
 .account-table tbody tr[data-account-user-row]:hover {
   background: #f5f9f7;
+}
+
+.account-table tbody tr[data-account-user-row][data-pending-approval="true"] {
+  background: #fff5cc;
+}
+
+.account-table tbody tr[data-account-user-row][data-pending-approval="true"]:hover {
+  background: #ffedaa;
 }
 
 .account-user-name {
@@ -14513,6 +14524,13 @@ body.studio-client-only main {
 .account-status-pill[data-status="active"] {
   background: #e8f7ef;
   color: #087343;
+}
+
+.account-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .account-action-buttons {
@@ -14611,7 +14629,46 @@ body.studio-client-only main {
 }
 
 .account-details-list {
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 0.75rem;
+}
+
+.account-details-actions {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.account-password-reset-button {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #07864d;
+  border-radius: 0.65rem;
+  background: #08a45b;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.account-password-reset-button:hover {
+  background: #07864d;
+}
+
+.account-password-reset-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-password-reset-status {
+  margin: 0;
+  color: #087343;
+  font-size: 0.82rem;
+}
+
+.account-password-reset-status[data-error="true"] {
+  color: #b4232a;
 }
 
 @media (max-width: 560px) {
@@ -14671,7 +14728,6 @@ body.studio-client-only main {
     </form>
 
     <form id="studioRegisterForm" class="studio-login-form hidden" novalidate>
-      <p class="studio-login-intro">A gestora precisa aprovar seu cadastro primeiro. Em paralelo, confirme seu e-mail pelo link enviado pelo Supabase; o acesso será liberado após os dois passos.</p>
       <div class="studio-login-field">
         <label for="studioRegisterName">Nome</label>
         <input id="studioRegisterName" name="name" type="text" autocomplete="name" required
@@ -14750,6 +14806,10 @@ body.studio-client-only main {
     </a>
   </nav>
   <div class="finance-layout-note"><span aria-hidden="true">◎</span><strong>Um passo de cada vez.</strong>Organização hoje, tranquilidade sempre.</div>
+  <button id="btnSairAgenda" class="sidebar-logout-button hidden" type="button">
+    <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+    <span>Sair da conta</span>
+  </button>
 </aside>
 
 <button id="sidebarBackdrop" type="button" aria-label="Fechar menu"></button>
@@ -15987,9 +16047,6 @@ body.studio-client-only main {
               Entre no app para sincronizar seus dados.
             </p>
           </div>
-        </div>
-        <div class="flex flex-wrap items-end gap-3">
-          <button id="btnSairAgenda" type="button" class="hidden bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">Sair da conta</button>
         </div>
       </section>
     </div>
@@ -17267,14 +17324,6 @@ body.studio-client-only main {
     </header>
 
     <p id="accountManagementStatus" class="account-management-status" role="status" aria-live="polite"></p>
-    <section class="card account-management-notifications" aria-labelledby="accountNotificationsTitle">
-      <div>
-        <h2 id="accountNotificationsTitle">Notificações de cadastro</h2>
-        <p id="accountApprovalSummary">Carregando cadastros pendentes...</p>
-      </div>
-      <ul id="accountSignupNotifications" class="account-signup-notifications"></ul>
-    </section>
-
     <section class="card account-management-list" aria-labelledby="accountListTitle">
       <div class="account-list-heading">
         <div>
@@ -17343,12 +17392,17 @@ body.studio-client-only main {
       <div><dt>Nome</dt><dd id="accountDetailName">—</dd></div>
       <div><dt>E-mail</dt><dd id="accountDetailEmail">—</dd></div>
       <div><dt>Telefone</dt><dd id="accountDetailPhone">—</dd></div>
-      <div><dt>Cadastro</dt><dd id="accountDetailCreated">—</dd></div>
+      <div><dt>Confirmação do e-mail</dt><dd id="accountDetailEmailConfirmation">—</dd></div>
       <div><dt>Primeiro login</dt><dd id="accountDetailFirstLogin">—</dd></div>
       <div><dt>Último login</dt><dd id="accountDetailLastLogin">—</dd></div>
-      <div><dt>Confirmação do e-mail</dt><dd id="accountDetailEmailConfirmation">—</dd></div>
       <div><dt>Situação da conta</dt><dd id="accountDetailStatus">—</dd></div>
     </dl>
+    <div class="account-details-actions">
+      <button id="accountPasswordResetButton" class="account-password-reset-button" type="button">
+        Enviar link de redefinição de senha
+      </button>
+      <p id="accountPasswordResetStatus" class="account-password-reset-status" role="status" aria-live="polite" hidden></p>
+    </div>
   </div>
 </dialog>
 
@@ -23295,7 +23349,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!data?.allowed) {
         const messages = {
           blocked: "Entre em contato com o administrador do ADM Studio. Obrigado",
-          pending_approval: "Seu cadastro está aguardando aprovação da gestora do ADM Studio.",
+          pending_approval: "Seu cadastro ainda aguarda a aprovação da gestora do ADM Studio. O acesso ao app será liberado assim que ela conceder as permissões.",
           pending_confirmation: "Confirme seu e-mail pelo link enviado pelo Supabase. A gestora também precisa aprovar seu cadastro."
         };
         await supabaseClient.auth.signOut();
@@ -23410,8 +23464,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const { error: signOutError } = await supabaseClient.auth.signOut();
         if (signOutError) throw signOutError;
       }
-      studioLoginStatusMessage(
-        "Cadastro enviado. A gestora do ADM Studio precisa aprová-lo primeiro. Em paralelo, confirme seu e-mail pelo link enviado pelo Supabase. O acesso será liberado quando os dois passos forem concluídos."
+      studioLoginStatusMessage("");
+      await mostrarAviso(
+        "Cadastro enviado. A gestora do ADM Studio precisa aprová-lo primeiro. Em paralelo, confirme seu e-mail pelo link enviado pelo Supabase. O acesso será liberado quando os dois passos forem concluídos.",
+        { titulo: "Cadastro enviado", intent: "success" }
       );
     } catch (error) {
       studioLoginStatusMessage(error.message || "Não foi possível criar sua conta.", true);
@@ -23450,13 +23506,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const { error } = await supabaseClient.auth.updateUser({ password });
       if (error) throw error;
       studioRecoveryMode = false;
+      await mostrarAviso(
+        "Sua nova senha foi salva com sucesso.",
+        { titulo: "Senha atualizada", intent: "success" }
+      );
       const { data, error: sessionError } = await supabaseClient.auth.getSession();
-      if (sessionError) throw sessionError;
+      if (sessionError) {
+        studioLoginMode("login");
+        studioLoginStatusMessage(
+          `Senha salva, mas não foi possível recuperar sua sessão: ${sessionError.message}`,
+          true
+        );
+        return;
+      }
       if (data.session) {
         await validarAcessoStudio(data.session);
       } else {
         studioLoginMode("login");
-        studioLoginStatusMessage("Senha atualizada. Entre com sua conta.");
       }
     } catch (error) {
       studioLoginStatusMessage(error.message || "Não foi possível salvar a senha.", true);
@@ -24902,6 +24968,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const serviceWorkerUrl = new URL("sw.js", document.baseURI);
   const serviceWorkerScope = new URL("./", document.baseURI).pathname;
   const notificationTypeIcons = {
+    account_signup: "👤",
     appointment_reminder: "📅",
     appointment_created: "✍️",
     appointment_deleted: "✍️",
@@ -26259,17 +26326,17 @@ document.addEventListener("DOMContentLoaded", () => {
 <script>
 (() => {
   const nav = document.getElementById("gestaoContasNav");
-  const page = document.getElementById("gestaoContasPage");
   const badge = document.getElementById("accountPendingBadge");
   const status = document.getElementById("accountManagementStatus");
-  const summary = document.getElementById("accountApprovalSummary");
-  const notificationsList = document.getElementById("accountSignupNotifications");
   const usersTable = document.getElementById("accountUsersTable");
   const listCount = document.getElementById("accountListCount");
   const emptyList = document.getElementById("accountListEmpty");
   const detailsDialog = document.getElementById("accountDetailsDialog");
+  const passwordResetButton = document.getElementById("accountPasswordResetButton");
+  const passwordResetStatus = document.getElementById("accountPasswordResetStatus");
   let isManager = false;
   let accounts = [];
+  let selectedAccount = null;
   let summaryTimer = null;
   let loadingAccounts = null;
 
@@ -26289,18 +26356,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }).format(date);
   }
 
+  function formatAccountModalDate(value, includeTime = false) {
+    if (!value) return "Não registrado";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Não registrado";
+
+    const dateText = new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "2-digit"
+    }).format(date);
+    if (!includeTime) return dateText;
+
+    const timeText = new Intl.DateTimeFormat("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).format(date);
+    return `${dateText} ${timeText}`;
+  }
+
   function accountStatus(account) {
     if (account.blocked) return { text: "Bloqueada", type: "blocked" };
-    if (!account.approved) return { text: "Aguardando aprovação", type: "pending" };
+    if (requiresApproval(account)) return { text: "Pendente", type: "pending" };
     if (!account.email_confirmed_at) return { text: "Aguardando confirmação", type: "pending" };
     return { text: "Aprovada", type: "active" };
+  }
+
+  function requiresApproval(account) {
+    return !account.approved && !account.blocked;
   }
 
   function updatePendingBadge(count) {
     const total = Number.isFinite(count) ? count : 0;
     badge.textContent = total > 99 ? "99+" : String(total);
     badge.classList.toggle("hidden", total === 0);
-    badge.setAttribute("aria-label", `${total} cadastro(s) novo(s)`);
+    badge.setAttribute("aria-label", `${total} cadastro(s) pendente(s)`);
   }
 
   function makeCell(content) {
@@ -26311,17 +26402,54 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showAccountDetails(account) {
+    selectedAccount = account;
     document.getElementById("accountDetailName").textContent = account.nome || "—";
     document.getElementById("accountDetailEmail").textContent = account.email || "—";
     document.getElementById("accountDetailPhone").textContent = account.telefone || "—";
-    document.getElementById("accountDetailCreated").textContent = formatAccountDate(account.created_at);
-    document.getElementById("accountDetailFirstLogin").textContent = formatAccountDate(account.first_login_at);
-    document.getElementById("accountDetailLastLogin").textContent = formatAccountDate(account.last_login_at);
+    document.getElementById("accountDetailFirstLogin").textContent =
+      formatAccountModalDate(account.first_login_at);
+    document.getElementById("accountDetailLastLogin").textContent =
+      formatAccountModalDate(account.last_login_at, true);
     document.getElementById("accountDetailEmailConfirmation").textContent =
-      account.email_confirmed_at ? formatAccountDate(account.email_confirmed_at) : "Pendente";
+      account.email_confirmed_at
+        ? formatAccountModalDate(account.email_confirmed_at)
+        : "Pendente";
     document.getElementById("accountDetailStatus").textContent = accountStatus(account).text;
+    passwordResetButton.hidden = account.is_manager || !account.email;
+    passwordResetButton.disabled = false;
+    passwordResetStatus.hidden = true;
+    passwordResetStatus.removeAttribute("data-error");
+    passwordResetStatus.textContent = "";
     if (!detailsDialog.open) detailsDialog.showModal();
   }
+
+  passwordResetButton.addEventListener("click", async () => {
+    const account = selectedAccount;
+    if (!isManager || !account || account.is_manager || !account.email) return;
+
+    passwordResetButton.disabled = true;
+    passwordResetStatus.hidden = false;
+    passwordResetStatus.removeAttribute("data-error");
+    passwordResetStatus.textContent = "Enviando link...";
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(account.email, {
+        redirectTo: APP_AUTH_REDIRECT_URL
+      });
+      if (error) throw error;
+      if (selectedAccount === account) {
+        passwordResetStatus.textContent = `Link enviado para ${account.email}.`;
+      }
+    } catch (error) {
+      console.error("Não foi possível enviar o link de redefinição de senha.", error);
+      if (selectedAccount === account) {
+        passwordResetStatus.dataset.error = "true";
+        passwordResetStatus.textContent =
+          `Não foi possível enviar o link: ${error.message || "tente novamente."}`;
+      }
+    } finally {
+      if (selectedAccount === account) passwordResetButton.disabled = false;
+    }
+  });
 
   async function updateAccount(userId, action) {
     status.textContent = action === "approve" ? "Aprovando cadastro..." : "Atualizando acesso...";
@@ -26341,6 +26469,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderAccountRow(account) {
     const row = document.createElement("tr");
     row.dataset.accountUserRow = account.user_id;
+    row.dataset.pendingApproval = String(requiresApproval(account));
     row.tabIndex = 0;
     row.addEventListener("click", () => showAccountDetails(account));
     row.addEventListener("keydown", event => {
@@ -26353,7 +26482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const identity = document.createElement("div");
     const name = document.createElement("span");
     name.className = "account-user-name";
-    name.textContent = account.nome || "Nome não informado";
+    name.textContent = (account.nome || "Nome não informado").toLocaleUpperCase("pt-BR");
     const email = document.createElement("span");
     email.className = "account-user-email";
     email.textContent = account.email;
@@ -26367,11 +26496,10 @@ document.addEventListener("DOMContentLoaded", () => {
     pill.className = "account-status-pill";
     pill.dataset.status = state.type;
     pill.textContent = account.is_manager ? "Gestora" : state.text;
-    row.append(makeCell(pill));
-
-    const actions = document.createElement("div");
-    actions.className = "account-action-buttons";
-    if (!account.is_manager && !account.approved) {
+    const statusActions = document.createElement("div");
+    statusActions.className = "account-status-actions";
+    statusActions.append(pill);
+    if (!account.is_manager && requiresApproval(account)) {
       const approve = document.createElement("button");
       approve.className = "account-approve-button";
       approve.type = "button";
@@ -26380,9 +26508,12 @@ document.addEventListener("DOMContentLoaded", () => {
         event.stopPropagation();
         void updateAccount(account.user_id, "approve");
       });
-      actions.append(approve);
+      statusActions.append(approve);
     }
+    row.append(makeCell(statusActions));
 
+    const actions = document.createElement("div");
+    actions.className = "account-action-buttons";
     if (!account.is_manager) {
       const lock = document.createElement("button");
       lock.className = "account-lock-button";
@@ -26404,27 +26535,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return row;
   }
 
-  function renderNotifications(notifications) {
-    notificationsList.replaceChildren();
-    if (!notifications.length) {
-      const item = document.createElement("li");
-      item.textContent = "Nenhum cadastro novo.";
-      notificationsList.append(item);
-      return;
-    }
-
-    notifications.forEach(notification => {
-      const item = document.createElement("li");
-      const label = document.createElement("span");
-      label.textContent = `Novo cadastro: ${notification.email}`;
-      const time = document.createElement("time");
-      time.dateTime = notification.created_at;
-      time.textContent = formatAccountDate(notification.created_at);
-      item.append(label, time);
-      notificationsList.append(item);
-    });
-  }
-
   async function loadAccounts() {
     if (!isManager) return;
     if (loadingAccounts) return loadingAccounts;
@@ -26435,15 +26545,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (error) throw error;
 
       accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      accounts.sort((a, b) => {
+        const approvalPriority = Number(requiresApproval(b)) - Number(requiresApproval(a));
+        if (approvalPriority) return approvalPriority;
+        return (a.nome || a.email).localeCompare(b.nome || b.email, "pt-BR");
+      });
       usersTable.replaceChildren(...accounts.map(renderAccountRow));
       listCount.textContent = `${accounts.length} usuário(s)`;
       emptyList.classList.toggle("hidden", accounts.length > 0);
-      summary.hidden = !data.pendingCount;
-      summary.textContent = data.pendingCount
-        ? `${data.pendingCount} cadastro(s) aguardando sua aprovação.`
-        : "";
-      renderNotifications(Array.isArray(data.notifications) ? data.notifications : []);
-      updatePendingBadge(data.unreadCount);
+      updatePendingBadge(data.pendingCount);
       status.textContent = `Lista atualizada às ${new Intl.DateTimeFormat("pt-BR", {
         hour: "2-digit",
         minute: "2-digit"
@@ -26465,13 +26575,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const { data, error } = await invokeAccountAdmin("summary");
       if (error) throw error;
-      updatePendingBadge(data.unreadCount);
-      if (!page.classList.contains("hidden")) {
-        summary.hidden = !data.pendingCount;
-        summary.textContent = data.pendingCount
-          ? `${data.pendingCount} cadastro(s) aguardando sua aprovação.`
-          : "";
-      }
+      updatePendingBadge(data.pendingCount);
     } catch (error) {
       console.error("Não foi possível atualizar o aviso de novos cadastros.", error);
     }
@@ -26484,6 +26588,9 @@ document.addEventListener("DOMContentLoaded", () => {
     void loadAccounts();
   });
   document.getElementById("closeAccountDetails").addEventListener("click", () => detailsDialog.close());
+  detailsDialog.addEventListener("close", () => {
+    selectedAccount = null;
+  });
   detailsDialog.addEventListener("click", event => {
     if (event.target === detailsDialog) detailsDialog.close();
   });
