@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link id="appFavicon" rel="icon" type="image/png" href="Assets/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="Assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Studio Sa Lopes ✨</title>
 <meta name="theme-color" content="#1e1e1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sa Lopes">
+<meta id="appShortcutTitle" name="apple-mobile-web-app-title" content="Sa Lopes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,6 +99,10 @@
     return { ...(row?.data || {}), _db_id: row?.id, _created_at: row?.created_at };
   }
 
+  function formatarNomeClienteAgenda(nome) {
+    return String(nome ?? "").toLocaleUpperCase("pt-BR");
+  }
+
   const nativeFetch = window.fetch.bind(window);
 
   window.fetch = async function(input, init = {}) {
@@ -132,6 +136,9 @@
           : init.body instanceof FormData
             ? Object.fromEntries(init.body.entries())
             : {};
+        if (tabela === tabelasStudio.agenda && body?.Cliente != null) {
+          body.Cliente = formatarNomeClienteAgenda(body.Cliente);
+        }
         const { data, error } = await supabaseDataClient.from(tabela).insert({ data: body }).select('id,data,created_at').single();
         if (error) throw error;
         return jsonResponse(registroSaida(data), 201);
@@ -145,6 +152,9 @@
         const found = (rows || []).find(r => String(r.data?.[campo] ?? '').toLowerCase() === String(valor ?? '').toLowerCase());
         if (!found) return jsonResponse({ error: 'Registro não encontrado.' }, 404);
         const novoData = { ...(found.data || {}), ...body };
+        if (tabela === tabelasStudio.agenda && novoData.Cliente != null) {
+          novoData.Cliente = formatarNomeClienteAgenda(novoData.Cliente);
+        }
         const { data, error } = await supabaseDataClient.from(tabela).update({ data: novoData }).eq('id', found.id).select('id,data,created_at').single();
         if (error) throw error;
         return jsonResponse(registroSaida(data));
@@ -183,7 +193,7 @@
 
   #calendarAgenda {
     min-height: 0;
-    color: #5f5552;
+    color: #000000;
     font-family: Inter, sans-serif;
   }
 
@@ -205,7 +215,7 @@
     border: 1px solid #eaded9;
     border-radius: 0.7rem;
     background: #fffdfc;
-    color: #5f5552;
+    color: #000000;
     font-family: Inter, sans-serif;
     font-size: 0.78rem !important;
   }
@@ -224,7 +234,7 @@
   }
 
   #calendarAgenda .fc-toolbar-title {
-    color: #9f5f62;
+    color: #000000;
     font-family: Inter, sans-serif;
     font-size: clamp(0.625rem, 1vw, 0.75rem) !important;
     font-weight: 500;
@@ -240,7 +250,7 @@
     border-radius: 0.45rem !important;
     background: #fffaf8 !important;
     box-shadow: none !important;
-    color: #9f5f62 !important;
+    color: #000000 !important;
     font-family: Inter, sans-serif;
     font-size: 0.5rem !important;
     font-weight: 500;
@@ -282,7 +292,7 @@
     border-radius: 999px !important;
     background: transparent !important;
     box-shadow: none !important;
-    color: #9f5f62 !important;
+    color: #000000 !important;
     font-size: 0.55rem !important;
     font-weight: 500;
     text-transform: uppercase;
@@ -310,7 +320,7 @@
 
   #calendarAgenda .fc-toolbar-chunk:nth-child(3) .fc-button-group > .fc-button:hover:not(:disabled) {
     background: #f4bfae !important;
-    color: #6f4145 !important;
+    color: #000000 !important;
   }
 
   #calendarAgenda .fc-button-group > .fc-button.fc-button-active,
@@ -329,13 +339,13 @@
     border: 1px solid #ead8d4 !important;
     border-radius: 999px !important;
     background: #fff8f6 !important;
-    color: #9f5f62 !important;
+    color: #000000 !important;
   }
 
   #calendarAgenda .fc-toolbar-chunk:first-child > .fc-today-button:hover:not(:disabled) {
     border-color: #c98286 !important;
     background: #f4bfae !important;
-    color: #6f4145 !important;
+    color: #000000 !important;
   }
 
   #modalAgendamentoContent {
@@ -373,7 +383,7 @@
   }
 
   #calendarAgenda .fc-col-header-cell-cushion {
-    color: #9f5f62;
+    color: #000000;
     font-family: Inter, sans-serif;
     font-size: 0.55rem;
     font-weight: 600;
@@ -388,14 +398,14 @@
   #calendarAgenda .fc-daygrid-day-number {
     min-width: 1.25rem;
     padding: 0.25rem 0.32rem;
-    color: #6f6663;
+    color: #000000;
     font-family: Inter, sans-serif;
     font-size: 0.65rem;
     text-decoration: none;
   }
 
   #calendarAgenda .fc-day-other .fc-daygrid-day-number {
-    color: #c8bfbc;
+    color: #000000;
   }
 
   #calendarAgenda .fc-day-today {
@@ -403,7 +413,7 @@
   }
 
   #calendarAgenda .fc-day-today .fc-daygrid-day-number {
-    color: #b86d72;
+    color: #000000;
     font-weight: 700;
   }
 
@@ -417,7 +427,7 @@
     border: 0;
     border-radius: 0;
     background: transparent !important;
-    color: #9f5f62 !important;
+    color: #000000 !important;
     font-family: Inter, sans-serif;
   }
 
@@ -435,7 +445,7 @@
     min-width: 0;
     gap: 0.2rem;
     overflow: hidden;
-    color: #9f5f62;
+    color: #000000;
     font-family: Inter, sans-serif;
     font-size: 0.5rem;
     line-height: 1.2;
@@ -512,7 +522,7 @@
 }
 
 #calendarAgenda .fc-day-bloqueado .fc-daygrid-day-number {
-  color: #b86d72 !important;
+  color: #000000 !important;
   text-decoration: line-through;
   text-decoration-thickness: 2px;
 }
@@ -757,6 +767,7 @@
   gap: 0.7rem;
 }
 
+#modalCatalogoAgendamentos.hidden,
 #modalCatalogoAgendamentos[hidden],
 #formCatalogoAgendamentos[hidden] {
   display: none;
@@ -800,16 +811,9 @@
   padding: 0.35rem 0.6rem;
   border: 0;
   border-radius: 0.45rem;
-  background: var(--rose);
-  color: #171313;
   font-size: 0.68rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.18);
-}
-
-.catalogo-agendamento-form-toggle:hover {
-  background: #ffd2c2;
 }
 
 .catalogo-agendamento-form-toggle:focus-visible {
@@ -1233,6 +1237,56 @@
     align-items: stretch;
   }
 
+  .visual-identity-name {
+    max-width: 32rem;
+    margin-top: 1rem;
+  }
+
+  .visual-identity-name label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .visual-identity-name input {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 0.5rem;
+    background: var(--input-bg);
+    color: var(--texto);
+  }
+
+  .visual-identity-name-form {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .visual-app-name-save {
+    display: grid;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .visual-identity-help {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--muted-text);
+    font-size: 0.75rem;
+  }
+
   .visual-logo-upload {
     display: flex;
     align-items: stretch;
@@ -1412,13 +1466,6 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  .visual-identity-status {
-    min-height: 1.2rem;
-    margin: 0.25rem 0 0;
-    color: var(--rose);
-    font-size: 0.78rem;
   }
 
   @media (max-width: 640px) {
@@ -2047,13 +2094,57 @@
   top: 52%;
   left: 50%;
   z-index: 1;
-  color: #3c3c3c;
+  color: #ffffff;
   font-size: 0.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.cliente-fidelidade-preview {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin-top: 0.15rem;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-cycles {
+  gap: 0.3rem;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-cycle {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.18rem;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-slot {
+  gap: 0;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-stamp {
+  height: 1.25rem;
+  border-radius: 0.3rem;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-hexagon {
+  width: min(calc(100% - 2px), 1.15rem);
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-presence-date {
+  font-size: 0.34rem;
+}
+
+.cliente-fidelidade-preview .cliente-fidelidade-check {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  color: #ffffff;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
   transform: translate(-50%, -50%);
 }
 
@@ -2095,6 +2186,7 @@
   width: 100%;
   height: 100%;
   place-items: center;
+  color: #ffffff;
 }
 
 .cliente-foto-dialog {
@@ -3016,7 +3108,7 @@
 }
 
 .auto-message-summary-icon {
-  color: #c98286;
+  color: #4b5563;
   font-size: 0.9rem;
   text-align: right;
 }
@@ -3465,6 +3557,15 @@ button:active:not(:disabled) {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
+}
+
+#homePage .home-metric-grid,
+#agendaPage .home-metric-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-service-card-slot {
+  display: contents;
 }
 
 .home-finance-summary .grid {
@@ -3983,19 +4084,27 @@ button:active:not(:disabled) {
   align-content: start;
 }
 
-#homePage .home-metric-content > .metric-detail {
+#homePage .home-metric-content > .metric-detail,
+#homePage .home-metric-content > .home-metric-details,
+#agendaPage .home-metric-content > .metric-detail,
+#agendaPage .home-metric-content > .home-metric-details {
   max-width: 7rem;
   justify-self: end;
 }
 
-#agendaPage .home-metric-content > .metric-detail {
-  max-width: 7rem;
-  justify-self: end;
-}
-
-.home-metric-content > .metric-detail {
+.home-metric-content > .metric-detail,
+.home-metric-content > .home-metric-details {
   grid-row: 3;
   align-self: end;
+}
+
+.home-metric-content > .home-metric-details {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.home-metric-details > .metric-detail {
+  margin-top: 0;
 }
 
 .home-metric-card .numero-grande {
@@ -4256,25 +4365,20 @@ button:active:not(:disabled) {
 }
 
 .client-podium {
-  --podium-accent: #a45f4d;
+  --podium-accent: #8a641c;
   position: relative;
   width: 100%;
   margin: 0 0 1.25rem;
   padding: clamp(1rem, 2.4vw, 1.4rem);
   overflow: hidden;
-  border: 1px solid #eaded9;
+  border: 1px solid #e8dfc7;
   border-radius: 1rem;
-  background: #fffdfc;
-  color: #5f5552;
-  box-shadow: 0 7px 18px rgba(105, 52, 40, 0.1);
-}
-
-.client-podium[data-theme="loyalty"] {
-  --podium-accent: #a47719;
-}
-
-.client-podium[data-theme="vip"] {
-  --podium-accent: #a45e73;
+  background: #ffffff;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(138, 100, 28, 0.06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(138, 100, 28, 0.06) 0 1px, transparent 1px 4px);
+  color: #17243a;
+  box-shadow: 0 7px 18px rgba(138, 100, 28, 0.1);
 }
 
 .client-podium-heading {
@@ -4301,7 +4405,7 @@ button:active:not(:disabled) {
 
 .client-podium-heading h2 {
   margin: 0;
-  color: #5f5552;
+  color: #17243a;
   font-family: "DM Sans", Inter, sans-serif;
   font-size: clamp(1rem, 2.4vw, 1.3rem);
   font-weight: 700;
@@ -4310,7 +4414,7 @@ button:active:not(:disabled) {
 .client-podium-heading p {
   min-height: 1.4em;
   margin: 0.25rem 0 0;
-  color: #7f7f7f;
+  color: #647184;
   font-size: 0.75rem;
   line-height: 1.4;
 }
@@ -4385,17 +4489,17 @@ button:active:not(:disabled) {
   height: clamp(4.8rem, 12vw, 7rem);
   place-items: center;
   margin-bottom: 0.55rem;
-  border: 2px solid #eaded9;
+  border: 2px solid #e8dfc7;
   border-radius: 50%;
-  background: linear-gradient(145deg, #fff8f6, #fffdfc);
-  box-shadow: 0 0 0 4px rgba(234, 222, 217, 0.4), 0 0 24px rgba(164, 95, 77, 0.12);
+  background: linear-gradient(145deg, #fffaf0, #ffffff);
+  box-shadow: 0 0 0 4px rgba(232, 223, 199, 0.45), 0 0 24px rgba(138, 100, 28, 0.12);
 }
 
 .client-podium-place[data-place="1"] .client-podium-avatar-wrap {
   width: clamp(5.5rem, 14vw, 8rem);
   height: clamp(5.5rem, 14vw, 8rem);
   border-color: var(--podium-accent);
-  box-shadow: 0 0 0 5px rgba(234, 222, 217, 0.55), 0 0 30px rgba(164, 95, 77, 0.18);
+  box-shadow: 0 0 0 5px rgba(232, 223, 199, 0.7), 0 0 30px rgba(138, 100, 28, 0.18);
 }
 
 .client-podium-avatar,
@@ -4414,7 +4518,7 @@ button:active:not(:disabled) {
 .client-podium-avatar-fallback {
   display: grid;
   place-items: center;
-  color: #71351f;
+  color: #8a641c;
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -4431,7 +4535,7 @@ button:active:not(:disabled) {
   z-index: 1;
   color: var(--podium-accent);
   font-size: 1.3rem;
-  filter: drop-shadow(0 1px 2px rgba(105, 52, 40, 0.25));
+  filter: drop-shadow(0 1px 2px rgba(138, 100, 28, 0.22));
   transform: translateX(-50%);
 }
 
@@ -4440,9 +4544,9 @@ button:active:not(:disabled) {
   width: min(100%, 7.7rem);
   min-height: 2.15rem;
   place-items: center;
-  border: 1px solid #eaded9;
+  border: 1px solid #e8dfc7;
   border-radius: 0.55rem 0.55rem 0 0;
-  background: linear-gradient(145deg, #fff8f6, #fffdfc);
+  background: linear-gradient(145deg, #fffaf0, #ffffff);
   color: var(--podium-accent);
   font-size: 0.95rem;
   font-weight: 800;
@@ -4450,7 +4554,7 @@ button:active:not(:disabled) {
 
 .client-podium-place[data-place="1"] .client-podium-rank {
   min-height: 2.5rem;
-  background: linear-gradient(145deg, #fff0c9, #fff8f6);
+  background: linear-gradient(145deg, #fff0c9, #fffaf0);
   font-size: 1.05rem;
 }
 
@@ -4459,7 +4563,7 @@ button:active:not(:disabled) {
   width: min(100%, 7.7rem);
   overflow: visible;
   padding: 0.4rem 0.3rem 0.15rem;
-  color: #5f5552;
+  color: #17243a;
   font-size: clamp(0.62rem, 1.8vw, 0.78rem);
   font-weight: 700;
   text-overflow: clip;
@@ -4476,7 +4580,7 @@ button:active:not(:disabled) {
   width: min(100%, 7.7rem);
   padding: 0 0.25rem 0.4rem;
   border-radius: 0 0 0.55rem 0.55rem;
-  color: #7f7f7f;
+  color: #647184;
   font-size: clamp(0.55rem, 1.6vw, 0.68rem);
   line-height: 1.3;
 }
@@ -4486,7 +4590,7 @@ button:active:not(:disabled) {
   min-height: 11rem;
   place-items: center;
   padding: 1rem;
-  color: #7f7f7f;
+  color: #647184;
   font-size: 0.85rem;
   text-align: center;
 }
@@ -4726,10 +4830,12 @@ button:active:not(:disabled) {
 }
 
 .upcoming-payment-status {
-  display: inline-grid;
+  display: inline-flex;
   flex: 0 0 auto;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
+  min-height: 1rem;
   padding: 0.15rem 0.35rem;
   border: 1px solid transparent;
   border-radius: 0.35rem;
@@ -4741,9 +4847,9 @@ button:active:not(:disabled) {
 }
 
 .upcoming-payment-status.is-paid {
-  color: #c6ead2;
-  border-color: rgba(144, 210, 165, 0.3);
-  background-color: rgba(90, 160, 110, 0.16);
+  color: #ffffff;
+  border-color: #166534;
+  background-color: #15803d;
 }
 
 .upcoming-payment-status.is-unpaid {
@@ -5195,6 +5301,10 @@ button:active:not(:disabled) {
   flex-wrap: nowrap;
   align-items: flex-end;
   gap: 0.7rem;
+}
+
+#configuracoesPage #formCatalogoAgendamentos {
+  display: grid;
 }
 
 #configuracoesPage form > * {
@@ -6729,7 +6839,7 @@ button:active:not(:disabled) {
 
 #boxFinanceiro2 select:disabled {
   background: #e8e4e2;
-  color: #77716f !important;
+  color: #000000 !important;
 }
 
 #formFinanceiro2 .flex.justify-end.gap-3 {
@@ -9575,16 +9685,16 @@ button:active:not(:disabled) {
   padding: 0.85rem 1rem 1rem;
   border-color: #eaded9;
   background: #fff8f6;
-  color: #5f5552;
+  color: #000000;
 }
 
 .planning-prospect-card .titulo-card {
-  color: #9f5f62;
+  color: #000000;
   font-weight: 700;
 }
 
 .planning-prospect-card .numero-grande {
-  color: #6f6663;
+  color: #000000;
   font-size: 2.5rem;
   font-weight: 300;
   line-height: 1;
@@ -13634,6 +13744,7 @@ select:focus {
 #formFinanceiro2 button[type="submit"],
 #planningContactForm button[type="submit"],
 #planningSettingsForm button[type="submit"],
+#toggleFormCatalogoAgendamentos,
 #studioRecoverySubmit,
 #stockProductSubmit,
 #stockMovementSubmit,
@@ -13653,6 +13764,7 @@ select:focus {
 #formFinanceiro2 button[type="submit"]:hover:not(:disabled),
 #planningContactForm button[type="submit"]:hover:not(:disabled),
 #planningSettingsForm button[type="submit"]:hover:not(:disabled),
+#toggleFormCatalogoAgendamentos:hover:not(:disabled),
 #studioRecoverySubmit:hover:not(:disabled),
 #stockProductSubmit:hover:not(:disabled),
 #stockMovementSubmit:hover:not(:disabled),
@@ -13766,6 +13878,7 @@ button.agendamento-finalizar-button,
 #formFinanceiro2 button[type="submit"],
 #planningContactForm button[type="submit"],
 #planningSettingsForm button[type="submit"],
+#toggleFormCatalogoAgendamentos,
 #studioRecoverySubmit,
 #stockProductSubmit,
 #stockMovementSubmit,
@@ -13792,6 +13905,7 @@ button.agendamento-finalizar-button *,
 #formFinanceiro2 button[type="submit"] *,
 #planningContactForm button[type="submit"] *,
 #planningSettingsForm button[type="submit"] *,
+#toggleFormCatalogoAgendamentos *,
 #studioRecoverySubmit *,
 #stockProductSubmit *,
 #stockMovementSubmit *,
@@ -13987,7 +14101,6 @@ button.agendamento-finalizar-button *,
   gap: 1rem;
 }
 
-.anamnese-settings-heading h3,
 .anamnese-question-editor-heading h4 {
   margin: 0;
   color: #17243a !important;
@@ -15090,7 +15203,7 @@ body.flex.h-screen > main {
 .app-footer {
   margin-top: auto;
   margin-bottom: 0;
-  padding: 1rem 0 0;
+  padding: 1rem 0 1.5rem;
   color: var(--muted-text);
   font-size: 0.72rem;
   line-height: 1.4;
@@ -15115,6 +15228,463 @@ body.flex.h-screen > main {
 
   #autoWhatsAppModal #autoWhatsAppForm .auto-whatsapp-send {
     max-width: none;
+  }
+}
+
+#modalCatalogoAgendamentosContent,
+body[data-visual-theme] #modalCatalogoAgendamentosContent {
+  border-color: #edf0f3 !important;
+  background: #ffffff !important;
+  color: #17243a !important;
+  box-shadow: 0 20px 60px rgba(23, 36, 58, 0.18) !important;
+}
+
+#modalCatalogoAgendamentosContent .app-form-heading h2 {
+  color: #17243a !important;
+}
+
+#modalCatalogoAgendamentosContent .app-form-heading p {
+  color: #647184 !important;
+}
+
+#modalCatalogoAgendamentosContent #formCatalogoAgendamentos > label {
+  color: #374151 !important;
+}
+
+#modalCatalogoAgendamentosContent #formCatalogoAgendamentos {
+  border: 0 !important;
+  background: transparent !important;
+  color: #17243a !important;
+  box-shadow: none !important;
+}
+
+#modalCatalogoAgendamentosContent #formCatalogoAgendamentos input,
+#modalCatalogoAgendamentosContent #formCatalogoAgendamentos select {
+  border-color: #d7dee7 !important;
+  background: #ffffff !important;
+  color: #17243a !important;
+  -webkit-text-fill-color: #17243a !important;
+}
+
+#modalCatalogoAgendamentosContent #formCatalogoAgendamentos input::placeholder {
+  color: #8792a2 !important;
+  -webkit-text-fill-color: #8792a2 !important;
+}
+
+#formAnamnese .anamnese-assessment-extra,
+#formAnamnese .anamnese-assessment-observation {
+  border-color: #e5e9ee !important;
+  background: #f8fafb !important;
+}
+
+#formAnamnese .anamnese-assessment-extra label,
+#formAnamnese .anamnese-assessment-observation label {
+  color: #17243a !important;
+}
+
+#configuracoesPage .catalogo-modalidades-list,
+#configuracoesPage .catalogo-procedimento-group {
+  border-color: #d7dee7 !important;
+  background: #ffffff !important;
+}
+
+#configuracoesPage .catalogo-modalidades-toggle,
+#configuracoesPage .catalogo-procedimento-group-toggle {
+  border-color: #e5e9ee !important;
+  background: #f8fafb !important;
+  color: #17243a !important;
+}
+
+#configuracoesPage .catalogo-modalidades-toggle:hover,
+#configuracoesPage .catalogo-modalidades-toggle[aria-expanded="true"],
+#configuracoesPage .catalogo-procedimento-group-toggle:hover,
+#configuracoesPage .catalogo-procedimento-group-toggle[aria-expanded="true"] {
+  border-color: #b6e4cc !important;
+  background: #e8f8f0 !important;
+  color: #07864d !important;
+}
+
+#configuracoesPage .catalogo-modalidades-toggle i,
+#configuracoesPage .catalogo-modalidades-count,
+#configuracoesPage .catalogo-procedimento-group-count,
+#configuracoesPage .catalogo-procedimento-group-chevron {
+  color: #647184 !important;
+}
+
+#configuracoesPage .catalogo-modalidade-row,
+#configuracoesPage .catalogo-agendamento-item {
+  border-color: #e5e9ee !important;
+  background: #f8fafb !important;
+  color: #374151 !important;
+}
+
+#configuracoesPage .catalogo-agendamento-item > span {
+  color: #374151 !important;
+}
+
+#configuracoesPage .catalogo-agendamento-item.catalogo-agendamento-duplicado {
+  border-color: #fdba74 !important;
+  background: #fff7ed !important;
+}
+
+#configuracoesPage .catalogo-agendamento-duplicado-badge {
+  border-color: #fdba74 !important;
+  background: #fff7ed !important;
+  color: #9a3412 !important;
+}
+
+#configuracoesPage .catalogo-agendamento-item [data-remover-procedimento],
+#configuracoesPage .catalogo-modalidade-row [data-remover-modalidade] {
+  color: #b54747 !important;
+}
+
+#configuracoesPage .catalogo-agendamento-item [data-remover-procedimento]:hover,
+#configuracoesPage .catalogo-modalidade-row [data-remover-modalidade]:hover {
+  color: #9f1239 !important;
+}
+
+#configuracoesPage #statusCatalogoAgendamentos {
+  color: #647184 !important;
+}
+
+#configuracoesPage .planning-settings-form > label {
+  background: transparent !important;
+  color: #374151 !important;
+}
+
+#configuracoesPage .planning-settings-form > label[hidden] {
+  display: none !important;
+}
+
+#configuracoesPage .planning-days-mode legend {
+  color: #17243a !important;
+}
+
+#configuracoesPage .planning-days-mode label {
+  border-color: #d7dee7 !important;
+  background: #f8fafb !important;
+  color: #374151 !important;
+}
+
+#configuracoesPage .planning-days-mode-copy strong {
+  color: #17243a !important;
+}
+
+#configuracoesPage .planning-days-mode-copy span,
+#configuracoesPage .planning-settings-status {
+  color: #647184 !important;
+}
+
+#configuracoesPage #planningWorkingDays:disabled {
+  border-color: #d7dee7 !important;
+  background: #f1f5f9 !important;
+  color: #647184 !important;
+  -webkit-text-fill-color: #647184 !important;
+}
+
+#resumoFinanceiro .home-finance-period-filters {
+  border-color: #e5e9ee !important;
+  background: #f8fafb !important;
+}
+
+#resumoFinanceiro .home-finance-period-filters button:not([aria-pressed="true"]) {
+  color: #647184 !important;
+}
+
+#resumoFinanceiro .home-finance-comparison {
+  border-color: #edf0f3 !important;
+  background: #ffffff !important;
+  box-shadow: 0 5px 18px rgba(27, 43, 65, 0.07) !important;
+  color: #17243a !important;
+}
+
+#resumoFinanceiro .home-finance-comparison-heading h4 {
+  color: #17243a !important;
+}
+
+.home-finance-period-filters button[aria-pressed="true"],
+.reports-period-filters button[aria-pressed="true"] {
+  border-color: var(--rose) !important;
+  background: var(--rose) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.home-finance-period-filters button[aria-pressed="true"] span,
+.reports-period-filters button[aria-pressed="true"] span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+#calendarAgenda .fc-toolbar-title,
+#calendarAgenda .fc-daygrid-day-number,
+#calendarAgenda .fc-timegrid-slot-label-cushion,
+#calendarAgenda .fc-timegrid-axis-cushion {
+  color: #000000 !important;
+}
+
+#calendarAgenda .fc-col-header-cell {
+  background: #374151 !important;
+}
+
+#calendarAgenda .fc-col-header-cell-cushion {
+  color: #ffffff !important;
+}
+
+#calendarAgenda .fc-day-today,
+#calendarAgenda .fc-day-today .fc-daygrid-day-frame,
+#calendarAgenda .fc-day-today .fc-timegrid-col-frame {
+  background-color: #f3f4f6 !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(75, 85, 99, 0.04) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(75, 85, 99, 0.04) 0 1px, transparent 1px 4px) !important;
+}
+
+#calendarAgenda .fc-day-today .fc-daygrid-day-number {
+  color: #374151 !important;
+}
+
+#calendarAgenda .fc-toolbar .fc-button:not(.fc-button-active),
+#calendarAgenda .fc-toolbar .fc-button:not(.fc-button-active):hover,
+#calendarAgenda .fc-toolbar .fc-button:not(.fc-button-active):focus,
+#calendarAgenda .fc-toolbar .fc-button:not(.fc-button-active):active,
+#calendarAgenda .fc-toolbar-chunk:nth-child(3) .fc-button-group > .fc-button:hover:not(:disabled):not(.fc-button-active) {
+  color: #000000 !important;
+}
+
+#calendarAgenda .fc-toolbar .fc-button.fc-button-active,
+#calendarAgenda .fc-toolbar .fc-button.fc-button-active:hover,
+#calendarAgenda .fc-toolbar .fc-button:not(:disabled):active,
+#calendarAgenda .fc-toolbar-chunk:nth-child(3) .fc-button-group > .fc-button.fc-button-active:hover:not(:disabled) {
+  color: #ffffff !important;
+}
+
+#calendarAgenda .fc-toolbar-chunk:nth-child(3) .fc-button-group > .fc-button.fc-button-active:hover:not(:disabled) {
+  border-color: var(--green) !important;
+  background: var(--green) !important;
+}
+
+.cliente-atendimento-days {
+  grid-column: 1 / -1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e5e9ee;
+  border-radius: 0.75rem;
+  background: #f8fafb;
+  color: #17243a;
+}
+
+.cliente-atendimento-days-copy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  color: #374151;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.cliente-atendimento-days-icon {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.cliente-atendimento-days > strong {
+  color: #4b5563;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.cliente-atendimento-days[data-state="upcoming"] {
+  border-color: #cceedd;
+  background: #edf8f2;
+}
+
+.cliente-atendimento-days[data-state="upcoming"] .cliente-atendimento-days-icon {
+  background: #d9f0e2;
+  color: #07864d;
+}
+
+.cliente-atendimento-days[data-state="upcoming"] > strong {
+  color: #07864d;
+}
+
+.cliente-atendimento-days[data-state="empty"] > strong {
+  color: #647184;
+  font-weight: 500;
+}
+
+#configuracoesPage #dashboardServiceCardsForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.dashboard-service-card-list {
+  display: grid;
+  border-top: 1px solid #e5e9ee;
+}
+
+.dashboard-service-list-header,
+.dashboard-service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.9fr) 5rem;
+  align-items: center;
+  column-gap: 0;
+}
+
+.dashboard-service-list-header > span:not(:first-child),
+.dashboard-service-row > :not(:first-child) {
+  padding-left: 0.75rem;
+  border-left: 1px solid #d5dce5;
+}
+
+.dashboard-service-name {
+  padding-right: 0.75rem;
+}
+
+.dashboard-service-list-header {
+  padding: 0.65rem 0.75rem;
+  color: #647184;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.dashboard-service-list-header > span:not(:first-child) {
+  text-align: center;
+}
+
+.dashboard-service-row {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e5e9ee;
+  background: #f8fafb;
+}
+
+.dashboard-service-name {
+  display: block;
+  min-width: 0;
+}
+
+#configuracoesPage .dashboard-service-name select {
+  width: 100%;
+  min-height: 2.45rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.55rem;
+  background: #ffffff;
+  color: #17243a;
+}
+
+.dashboard-service-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.dashboard-service-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  opacity: 0;
+}
+
+.dashboard-service-switch-track {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 1.4rem;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0.13rem;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease;
+}
+
+.dashboard-service-switch-thumb {
+  width: 1.14rem;
+  height: 1.14rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  transition: transform 0.2s ease;
+}
+
+.dashboard-service-switch input:checked + .dashboard-service-switch-track {
+  background: #08a45b;
+}
+
+.dashboard-service-switch input:checked + .dashboard-service-switch-track .dashboard-service-switch-thumb {
+  transform: translateX(1.1rem);
+}
+
+.dashboard-service-switch input:focus-visible + .dashboard-service-switch-track {
+  outline: 2px solid #08a45b;
+  outline-offset: 3px;
+}
+
+.dashboard-service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.dashboard-service-status {
+  margin: 0;
+  color: #647184;
+  font-size: 0.76rem;
+}
+
+.dashboard-service-status[data-error="true"] {
+  color: #b42318;
+}
+
+@media (max-width: 560px) {
+  .dashboard-service-list-header,
+  .dashboard-service-row {
+    grid-template-columns: minmax(0, 1fr) 4.25rem 3.25rem;
+    padding-right: 0.45rem;
+    padding-left: 0.45rem;
+  }
+
+  .dashboard-service-list-header > span:not(:first-child),
+  .dashboard-service-row > :not(:first-child) {
+    padding-left: 0.35rem;
+  }
+
+  .dashboard-service-name {
+    padding-right: 0.35rem;
+  }
+
+  .dashboard-service-list-header {
+    font-size: 0.62rem;
+  }
+
+  #configuracoesPage .dashboard-service-name select {
+    padding-right: 0.3rem;
+    padding-left: 0.45rem;
+    font-size: 0.68rem;
   }
 }
 
@@ -15274,23 +15844,7 @@ body.flex.h-screen > main {
     </div>
   </div>
 
-  <!-- Caixa 3 -->
-  <div class="card home-metric-card home-metric-cilios px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
-    <div class="home-metric-icon"><i class="fas fa-eye"></i></div>
-    <div class="home-metric-content">
-      <div id="ciliosTotal" class="font-semibold" style="color:#F8C6AF">Cílios</div>
-      <div id="ciliosDetalhe" class="metric-detail">Aplicações: -  Manutenções: -</div>
-    </div>
-  </div>
-
-  <!-- Caixa 4 -->
-  <div class="card home-metric-card home-metric-sobrancelhas px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
-    <div class="home-metric-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-    <div class="home-metric-content">
-      <div id="sobraTotal" class="font-semibold" style="color:#F8C6AF">Sobrancelhas</div>
-      <div id="sobraDetalhe" class="metric-detail">Aplicações: -  Manutenções: -</div>
-    </div>
-  </div>
+  <div id="homeServiceCards" class="dashboard-service-card-slot" aria-live="polite"></div>
 
 </div>
 
@@ -15878,27 +16432,7 @@ body.flex.h-screen > main {
     </div>
   </div>
 
-  <div class="card home-metric-card home-metric-cilios px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
-    <div class="home-metric-icon"><i class="fas fa-eye"></i></div>
-    <div class="home-metric-content">
-      <div id="agendaCiliosTotal" class="font-semibold" style="color:#F8C6AF">
-        <span class="numero-grande">-</span>
-        <span class="titulo-card">Extensão Cílios</span>
-      </div>
-      <div id="agendaCiliosDetalhe" class="metric-detail">Aplicações: - Manutenções: -</div>
-    </div>
-  </div>
-
-  <div class="card home-metric-card home-metric-sobrancelhas px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
-    <div class="home-metric-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-    <div class="home-metric-content">
-      <div id="agendaSobraTotal" class="font-semibold" style="color:#F8C6AF">
-        <span class="numero-grande">-</span>
-        <span class="titulo-card">Sobrancelhas</span>
-      </div>
-      <div id="agendaSobraDetalhe" class="metric-detail">Aplicações: - Manutenções: -</div>
-    </div>
-  </div>
+  <div id="agendaServiceCards" class="dashboard-service-card-slot" aria-live="polite"></div>
 </div>
 
 
@@ -16229,8 +16763,18 @@ body.flex.h-screen > main {
         <div class="catalogo-agendamento-heading">
           <div class="catalogo-agendamento-heading-copy">
             <h3 id="visualIdentityTitle">Identidade visual</h3>
-            <p>Envie seu logo e escolha as cores do aplicativo.</p>
+            <p>Defina o nome, logo e as cores do aplicativo. O logo também será usado como favicon.</p>
           </div>
+        </div>
+        <div class="visual-identity-name">
+          <label for="visualAppName">Nome do aplicativo</label>
+          <form id="visualAppNameForm" class="visual-identity-name-form">
+            <input id="visualAppName" type="text" maxlength="60" autocomplete="off" required>
+            <button type="submit" class="btn-primary visual-app-name-save" aria-label="Salvar nome do aplicativo" title="Salvar nome do aplicativo">
+              <i class="fas fa-check" aria-hidden="true"></i>
+            </button>
+          </form>
+          <span class="visual-identity-help">Esse nome também será exibido na aba do navegador.</span>
         </div>
         <div class="visual-identity-grid mt-4">
           <div class="visual-logo-upload">
@@ -16414,11 +16958,10 @@ body.flex.h-screen > main {
             </div>
           </fieldset>
         </div>
-        <p id="visualIdentityStatus" class="visual-identity-status" role="status" aria-live="polite"></p>
       </section>
       <section class="card rounded-xl shadow p-5 mb-5 anamnese-settings-card" aria-labelledby="anamneseSettingsTitle">
         <form id="anamneseSettingsForm" class="anamnese-settings-form">
-          <div class="anamnese-settings-heading">
+          <div class="catalogo-agendamento-heading anamnese-settings-heading">
             <div class="catalogo-agendamento-heading-copy">
               <h3 id="anamneseSettingsTitle">Ficha de Anamnese</h3>
               <p>Escolha se a ficha será usada nos atendimentos e personalize as perguntas.</p>
@@ -16491,7 +17034,7 @@ body.flex.h-screen > main {
             <h3 id="catalogoAgendamentosTitle">Listas do Agendamento</h3>
             <p>Cadastre modalidade, tipo, técnica e valor padrão.</p>
           </div>
-          <button type="button" id="toggleFormCatalogoAgendamentos" class="catalogo-agendamento-form-toggle"
+          <button type="button" id="toggleFormCatalogoAgendamentos" class="btn-primary catalogo-agendamento-form-toggle"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="modalCatalogoAgendamentos">
             <span>Cadastrar</span>
           </button>
@@ -16502,9 +17045,32 @@ body.flex.h-screen > main {
         <div id="listaCatalogoAgendamentos" class="mt-2"></div>
       </section>
 
+      <section class="card rounded-xl shadow p-5 mb-5" aria-labelledby="dashboardServiceCardsTitle">
+        <div class="catalogo-agendamento-heading">
+          <div class="catalogo-agendamento-heading-copy">
+            <h3 id="dashboardServiceCardsTitle">Cartões de Serviços</h3>
+            <p>Configure até quatro serviços para exibição na Home e na Agenda.</p>
+          </div>
+        </div>
+        <form id="dashboardServiceCardsForm">
+          <div class="dashboard-service-list-header" aria-hidden="true">
+            <span>Nome do Cartão</span>
+            <span>Serviço possui manutenção?</span>
+            <span>Exibir</span>
+          </div>
+          <div id="dashboardServiceCardList" class="dashboard-service-card-list"></div>
+          <div class="dashboard-service-actions">
+            <button id="dashboardServiceCardsSave" type="submit" class="btn-primary rounded-md font-semibold" disabled>
+              Salvar Cartões
+            </button>
+          </div>
+          <p id="dashboardServiceCardsStatus" class="dashboard-service-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <section class="card rounded-xl shadow p-5 mb-5" aria-labelledby="planningSettingsTitle">
-        <div class="planning-settings-heading">
-          <div>
+        <div class="catalogo-agendamento-heading planning-settings-heading">
+          <div class="catalogo-agendamento-heading-copy">
             <h3 id="planningSettingsTitle">Planejamento</h3>
             <p>Configure a meta de contatos por período.</p>
           </div>
@@ -16587,7 +17153,286 @@ body.flex.h-screen > main {
 
     <script>
     (() => {
+      const tableName = "studio_dashboard_service_cards";
+      const cardList = document.getElementById("dashboardServiceCardList");
+      const form = document.getElementById("dashboardServiceCardsForm");
+      const saveButton = document.getElementById("dashboardServiceCardsSave");
+      const status = document.getElementById("dashboardServiceCardsStatus");
+      let cards = [];
+      let userId = null;
+      let loading = false;
+      let loadedUserId = null;
+      let usesDefaults = true;
+      let editorDirty = false;
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function normalizeLabel(value) {
+        return String(value || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toLowerCase();
+      }
+
+      function getModalities() {
+        const modalities = window.listStudioAppointmentModalities?.();
+        return Array.isArray(modalities)
+          ? [...new Set(modalities.filter(modality => typeof modality === "string" && modality.trim()))]
+          : [];
+      }
+
+      function createDefaultCards() {
+        const modalities = getModalities();
+        const eyelashes = modalities.find(modality => normalizeLabel(modality).includes("cilio"));
+        const eyebrows = modalities.find(modality => normalizeLabel(modality).includes("sobrancelha"));
+        const first = eyelashes || modalities[0] || "";
+        const second = (eyebrows && eyebrows !== first)
+          ? eyebrows
+          : modalities.find(modality => modality !== first) || "";
+        const selectedModalities = [first, second];
+
+        return Array.from({ length: 4 }, (_, index) => ({
+          modality: selectedModalities[index] || "",
+          enabled: index < 2,
+          hasMaintenance: index < 2
+        }));
+      }
+
+      function normalizeCards(value) {
+        if (!Array.isArray(value) || value.length > 4) {
+          throw new Error("A configuração precisa conter uma lista com no máximo quatro cartões.");
+        }
+
+        const modalities = getModalities();
+        const normalized = value.map((card, index) => {
+          const currentFormat = card && typeof card === "object" && !Array.isArray(card) &&
+            typeof card.modality === "string" &&
+            typeof card.enabled === "boolean" &&
+            typeof card.hasMaintenance === "boolean";
+          const legacyFormat = card && typeof card === "object" && !Array.isArray(card) &&
+            typeof card.name === "string" &&
+            typeof card.home === "boolean" &&
+            typeof card.agenda === "boolean";
+          if (!currentFormat && !legacyFormat) {
+            throw new Error(`O cartão ${index + 1} está inválido.`);
+          }
+
+          const savedModality = (currentFormat ? card.modality : card.name).trim().slice(0, 80);
+          const matchingModality = modalities.find(modality =>
+            normalizeLabel(modality) === normalizeLabel(savedModality)
+          );
+          return {
+            modality: matchingModality || savedModality,
+            enabled: currentFormat ? card.enabled : card.home || card.agenda,
+            hasMaintenance: currentFormat ? card.hasMaintenance : true
+          };
+        });
+
+        while (normalized.length < 4) {
+          normalized.push({ modality: "", enabled: false, hasMaintenance: false });
+        }
+        return normalized;
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.dataset.error = String(isError);
+      }
+
+      function readEditorCards() {
+        return Array.from(cardList.querySelectorAll(".dashboard-service-row"), row => ({
+          modality: row.querySelector("[data-card-modality]").value.trim(),
+          enabled: row.querySelector("[data-card-enabled]").checked,
+          hasMaintenance: row.querySelector("[data-card-maintenance]").checked
+        }));
+      }
+
+      function renderEditor(nextCards) {
+        const modalities = getModalities();
+        cardList.innerHTML = nextCards.map((card, index) => `
+          <div class="dashboard-service-row" role="group" aria-label="Cartão de serviço ${index + 1}">
+            <label class="dashboard-service-name">
+              <select data-card-modality aria-label="Nome do Cartão ${index + 1}">
+                <option value="">Selecione uma modalidade</option>
+                ${card.modality && !modalities.includes(card.modality)
+                  ? `<option value="${escapeHtml(card.modality)}" selected>${escapeHtml(card.modality)} (não cadastrada)</option>`
+                  : ""}
+                ${modalities.map(modality => `
+                  <option value="${escapeHtml(modality)}" ${card.modality === modality ? "selected" : ""}>
+                    ${escapeHtml(modality)}
+                  </option>
+                `).join("")}
+              </select>
+            </label>
+            <label class="dashboard-service-switch">
+              <input data-card-maintenance type="checkbox" role="switch" aria-label="Serviço ${index + 1} possui manutenção" ${card.hasMaintenance ? "checked" : ""}>
+              <span class="dashboard-service-switch-track" aria-hidden="true"><span class="dashboard-service-switch-thumb"></span></span>
+            </label>
+            <label class="dashboard-service-switch">
+              <input data-card-enabled type="checkbox" role="switch" aria-label="Exibir cartão ${index + 1}" ${card.enabled ? "checked" : ""}>
+              <span class="dashboard-service-switch-track" aria-hidden="true"><span class="dashboard-service-switch-thumb"></span></span>
+            </label>
+          </div>
+        `).join("");
+      }
+
+      function publishCardsUpdated() {
+        window.dispatchEvent(new CustomEvent("studio-dashboard-service-cards-updated", {
+          detail: { cards: cards.map(card => ({ ...card })) }
+        }));
+      }
+
+      window.getStudioDashboardServiceCards = () => cards.map(card => ({ ...card }));
+      cards = createDefaultCards();
+      renderEditor(cards);
+
+      form.addEventListener("input", () => {
+        editorDirty = true;
+        if (!loading) setStatus("");
+      });
+      form.addEventListener("change", () => {
+        editorDirty = true;
+        if (!loading) setStatus("");
+      });
+
+      document.addEventListener("studio-catalogo-agendamentos-atualizado", () => {
+        const editedCards = editorDirty ? readEditorCards() : null;
+        if (usesDefaults && !editorDirty) {
+          cards = createDefaultCards();
+          publishCardsUpdated();
+        }
+        renderEditor(editedCards || cards);
+      });
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!userId || loadedUserId !== userId) {
+          setStatus("Aguarde o carregamento das configurações da sua conta.", true);
+          return;
+        }
+
+        const editorCards = readEditorCards();
+        const modalities = getModalities();
+        const invalidCard = editorCards.findIndex(card =>
+          card.enabled && (!card.modality || !modalities.includes(card.modality))
+        );
+        if (invalidCard !== -1) {
+          setStatus("Selecione uma modalidade cadastrada em cada cartão ativado.", true);
+          cardList.querySelectorAll("[data-card-modality]")[invalidCard]?.focus();
+          return;
+        }
+
+        const duplicateIndex = editorCards.findIndex((card, index) => card.enabled &&
+          editorCards.slice(0, index).some(previous =>
+            previous.enabled && normalizeLabel(previous.modality) === normalizeLabel(card.modality)
+          )
+        );
+        if (duplicateIndex !== -1) {
+          setStatus("Selecione modalidades diferentes para os cartões ativados.", true);
+          cardList.querySelectorAll("[data-card-modality]")[duplicateIndex]?.focus();
+          return;
+        }
+
+        const nextCards = normalizeCards(editorCards);
+        const savingUserId = userId;
+        saveButton.disabled = true;
+        setStatus("Salvando cartões...");
+        try {
+          const { error } = await supabaseClient
+            .from(tableName)
+            .upsert({
+              user_id: savingUserId,
+              cards: nextCards,
+              updated_at: new Date().toISOString()
+            }, { onConflict: "user_id" });
+          if (error) throw error;
+          if (userId !== savingUserId) return;
+
+          cards = nextCards;
+          usesDefaults = false;
+          editorDirty = false;
+          renderEditor(cards);
+          setStatus("Cartões salvos com sucesso.");
+          publishCardsUpdated();
+        } catch (error) {
+          if (userId !== savingUserId) return;
+          console.error("Erro ao salvar os cartões de serviços:", error);
+          setStatus(`Não foi possível salvar os cartões: ${error.message || "erro desconhecido"}`, true);
+        } finally {
+          saveButton.disabled = loadedUserId !== userId;
+        }
+      });
+
+      window.addEventListener("studio-account-access", async event => {
+        const nextUserId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
+          ? event.detail.userId
+          : null;
+
+        if (!nextUserId) {
+          userId = null;
+          loading = false;
+          loadedUserId = null;
+          usesDefaults = true;
+          editorDirty = false;
+          cards = createDefaultCards();
+          renderEditor(cards);
+          saveButton.disabled = true;
+          setStatus("");
+          return;
+        }
+
+        if (nextUserId === loadedUserId || (nextUserId === userId && loading)) return;
+        userId = nextUserId;
+        loading = true;
+        loadedUserId = null;
+        usesDefaults = true;
+        editorDirty = false;
+        cards = createDefaultCards();
+        renderEditor(cards);
+        saveButton.disabled = true;
+        setStatus("Carregando cartões da sua conta...");
+
+        try {
+          const { data, error } = await supabaseClient
+            .from(tableName)
+            .select("cards")
+            .eq("user_id", nextUserId)
+            .maybeSingle();
+          if (error) throw error;
+          if (userId !== nextUserId) return;
+
+          usesDefaults = !data || (Array.isArray(data.cards) && data.cards.length === 0);
+          cards = usesDefaults ? createDefaultCards() : normalizeCards(data.cards);
+          loadedUserId = nextUserId;
+          editorDirty = false;
+          renderEditor(cards);
+          saveButton.disabled = false;
+          setStatus("");
+          publishCardsUpdated();
+        } catch (error) {
+          if (userId !== nextUserId) return;
+          console.error("Erro ao carregar os cartões de serviços:", error);
+          setStatus(`Não foi possível carregar os cartões: ${error.message || "erro desconhecido"}`, true);
+        } finally {
+          if (userId === nextUserId) loading = false;
+        }
+      });
+    })();
+    </script>
+    <script>
+    (() => {
       const storageKey = "admstudio-visual-settings";
+      const defaultAppName = "Studio Sa Lopes ✨";
+      const defaultFavicon = "Assets/logo.png";
       const themes = {
         original: {
           fundo: "#f5f7f9", rose: "#08a45b", texto: "#17243a",
@@ -16660,10 +17505,31 @@ body.flex.h-screen > main {
           return {
             theme: themes[saved?.theme] ? saved.theme : "original",
             accent: accentColors.has(saved?.accent) ? saved.accent : "",
-            logo: typeof saved?.logo === "string" ? saved.logo : ""
+            logo: typeof saved?.logo === "string" ? saved.logo : "",
+            appName: typeof saved?.appName === "string" && saved.appName.trim()
+              ? saved.appName.trim()
+              : defaultAppName
           };
         } catch {
-          return { theme: "original", accent: "", logo: "" };
+          return {
+            theme: "original",
+            accent: "",
+            logo: "",
+            appName: defaultAppName
+          };
+        }
+      }
+
+      function renderFavicon(logo) {
+        const faviconLink = document.getElementById("appFavicon");
+        const preview = document.getElementById("visualFaviconImage");
+        const source = logo || defaultFavicon;
+        if (faviconLink) {
+          faviconLink.href = source;
+          faviconLink.type = /^data:([^;,]+)/.exec(source)?.[1] || "image/png";
+        }
+        if (preview) {
+          preview.src = source;
         }
       }
 
@@ -16710,6 +17576,10 @@ body.flex.h-screen > main {
         root.style.setProperty("--layout-green-dark", greenHover);
         document.body.dataset.visualTheme = settings.theme;
         document.body.dataset.customAccent = String(hasCustomAccent);
+        document.title = settings.appName || defaultAppName;
+        const shortcutTitle = document.getElementById("appShortcutTitle");
+        if (shortcutTitle) shortcutTitle.content = settings.appName || defaultAppName;
+        renderFavicon(settings.logo);
         renderLogo(settings.logo);
       }
 
@@ -16728,6 +17598,28 @@ body.flex.h-screen > main {
       if (accentInput) accentInput.checked = true;
 
       const logoInput = document.getElementById("visualLogoInput");
+      const appNameInput = document.getElementById("visualAppName");
+      appNameInput.value = settings.appName;
+      document.getElementById("visualAppNameForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const appName = appNameInput.value.trim();
+        if (!appName) {
+          appNameInput.value = loadSettings().appName;
+          return;
+        }
+        try {
+          saveSettings({ ...loadSettings(), appName });
+        } catch (error) {
+          appNameInput.value = loadSettings().appName;
+          console.error("Could not save the application name.", error);
+          void mostrarAviso("Não foi possível salvar o nome do aplicativo.", {
+            titulo: "Erro ao salvar",
+            intent: "error"
+          });
+          return;
+        }
+      });
+
       document.getElementById("visualLogoEdit").addEventListener("click", () => {
         logoInput.click();
       });
@@ -16740,35 +17632,40 @@ body.flex.h-screen > main {
             ? { ...current, theme: "original", accent: "" }
             : { ...current, accent: input.value };
           saveSettings(next);
-          document.getElementById("visualIdentityStatus").textContent =
-            resettingColors ? "Cores padrão do app restauradas." : "Cor aplicada ao app.";
         });
       });
 
       logoInput.addEventListener("change", event => {
         const file = event.target.files?.[0];
-        const status = document.getElementById("visualIdentityStatus");
         if (!file) return;
         if (!file.type.startsWith("image/")) {
-          status.textContent = "Selecione uma imagem válida.";
+          void mostrarAviso("Selecione uma imagem válida.", {
+            titulo: "Logo inválido",
+            intent: "error"
+          });
           return;
         }
         if (file.size > 2 * 1024 * 1024) {
-          status.textContent = "O logo deve ter no máximo 2 MB.";
+          void mostrarAviso("O logo deve ter no máximo 2 MB.", {
+            titulo: "Arquivo muito grande",
+            intent: "error"
+          });
           return;
         }
         const reader = new FileReader();
         reader.onload = () => {
           const next = { ...loadSettings(), logo: String(reader.result || "") };
           saveSettings(next);
-          status.textContent = "";
           void mostrarAviso("Seu logo foi atualizado com sucesso.", {
             titulo: "Logo atualizado",
             intent: "success"
           });
         };
         reader.onerror = () => {
-          status.textContent = "Não foi possível ler o arquivo.";
+          void mostrarAviso("Não foi possível ler o arquivo.", {
+            titulo: "Erro ao carregar logo",
+            intent: "error"
+          });
         };
         reader.readAsDataURL(file);
       });
@@ -16777,7 +17674,6 @@ body.flex.h-screen > main {
         const next = { ...loadSettings(), logo: "" };
         saveSettings(next);
         logoInput.value = "";
-        document.getElementById("visualIdentityStatus").textContent = "";
         void mostrarAviso("O logo padrão foi restaurado.", {
           titulo: "Logo removido",
           intent: "success"
@@ -16791,6 +17687,7 @@ body.flex.h-screen > main {
       const storageKey = "studio-planning-settings";
       const form = document.getElementById("planningSettingsForm");
       const workingDaysInput = document.getElementById("planningWorkingDays");
+      const workingDaysField = workingDaysInput.closest("label");
       const dailyContactsInput = document.getElementById("planningDailyContacts");
       const dayModeInputs = form.querySelectorAll('input[name="planningDaysMode"]');
       const status = document.getElementById("planningSettingsStatus");
@@ -16818,6 +17715,7 @@ body.flex.h-screen > main {
       function updateDayModeUi(workingDays) {
         const mode = selectedDayMode();
         const isAdjustable = mode === "ajustavel";
+        workingDaysField.hidden = !isAdjustable;
         workingDaysInput.disabled = !isAdjustable;
         workingDaysInput.required = isAdjustable;
         document.getElementById("planningCalendarDaysValue").textContent =
@@ -20699,6 +21597,7 @@ function criarCardCliente(cli) {
           <h2 class="cliente-name">${nomeExibicao.toUpperCase()}</h2>
           <button type="button" class="cliente-status-button" data-cliente-status aria-label="Alternar status do cliente"></button>
           ${aniversarianteDoMes ? `<span class="cliente-aniversario-grupo"><span class="cliente-aniversario" aria-label="Aniversariante do mês">🎂</span><span class="cliente-aniversario-data">${dataNascimento.split("/").slice(0, 2).join("/")}</span></span>` : ""}
+          <div class="cliente-fidelidade-preview" data-fidelidade-preview aria-hidden="true"></div>
         </div>
         <div class="cliente-proximo" data-has-upcoming="false">
           <span class="cliente-proximo-label">Próximo Agendamento:</span>
@@ -20744,6 +21643,16 @@ function criarCardCliente(cli) {
             <i class="fas fa-trash"></i>
           </button>
         </div>
+        <section class="cliente-atendimento-days" data-client-attendance-days data-state="empty"
+          role="status" aria-live="polite">
+          <div class="cliente-atendimento-days-copy">
+            <span class="cliente-atendimento-days-icon" aria-hidden="true">
+              <i class="fas fa-calendar-check"></i>
+            </span>
+            <span data-client-attendance-days-label>Último atendimento</span>
+          </div>
+          <strong data-client-attendance-days-value>Carregando...</strong>
+        </section>
         <details class="cliente-atendimentos">
           <summary>Atendimentos <span data-atendimentos-count></span></summary>
           <div class="cliente-atendimentos-list" data-atendimentos-list>
@@ -20851,15 +21760,46 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
   const visitasConfirmadas = atendimentos.filter(({ item }) =>
     String(item.Presenca || "").trim().toLowerCase() === "sim"
   );
+  const proximos = atendimentos.filter(atendimento => atendimento.dataHora >= agora);
+  const ultimoAtendimento = visitasConfirmadas
+    .filter(atendimento => atendimento.dataHora < agora)
+    .slice(-1)[0];
+  const cartaoDias = card.querySelector("[data-client-attendance-days]");
+  const cartaoDiasLabel = card.querySelector("[data-client-attendance-days-label]");
+  const cartaoDiasValue = card.querySelector("[data-client-attendance-days-value]");
+  const diasEntreDatas = (referencia, destino) => {
+    const dataUtc = data => Date.UTC(data.getFullYear(), data.getMonth(), data.getDate());
+    return Math.round((dataUtc(destino) - dataUtc(referencia)) / 86_400_000);
+  };
+  if (proximos.length) {
+    const diasRestantes = diasEntreDatas(agora, proximos[0].dataHora);
+    cartaoDias.dataset.state = "upcoming";
+    cartaoDiasLabel.textContent = "Próximo atendimento";
+    cartaoDiasValue.textContent = diasRestantes === 0
+      ? "Hoje"
+      : `Em ${diasRestantes} ${diasRestantes === 1 ? "dia" : "dias"}`;
+  } else if (ultimoAtendimento) {
+    const diasPassados = Math.abs(diasEntreDatas(agora, ultimoAtendimento.dataHora));
+    cartaoDias.dataset.state = "last";
+    cartaoDiasLabel.textContent = "Último atendimento";
+    cartaoDiasValue.textContent = diasPassados === 0
+      ? "Hoje"
+      : `Há ${diasPassados} ${diasPassados === 1 ? "dia" : "dias"}`;
+  } else {
+    cartaoDias.dataset.state = "empty";
+    cartaoDiasLabel.textContent = "Último atendimento";
+    cartaoDiasValue.textContent = "Sem atendimentos realizados";
+  }
   const fidelidadeCount = card.querySelector("[data-fidelidade-count]");
   const fidelidadeCycles = card.querySelector("[data-fidelidade-cycles]");
+  const fidelidadePreview = card.querySelector("[data-fidelidade-preview]");
   const fidelidadeCompletoIcon = card.querySelector("[data-fidelidade-completo-icon]");
   const visitasPorCartao = 10;
   const cartoesCompletos = Math.floor(visitasConfirmadas.length / visitasPorCartao);
   const quantidadeCiclos = cartoesCompletos + 1;
   fidelidadeCount.textContent = `${visitasConfirmadas.length} ${visitasConfirmadas.length === 1 ? "visita confirmada" : "visitas confirmadas"}`;
   fidelidadeCompletoIcon.hidden = cartoesCompletos === 0;
-  fidelidadeCycles.innerHTML = Array.from({ length: quantidadeCiclos }, (_, ciclo) => {
+  const ciclosFidelidade = Array.from({ length: quantidadeCiclos }, (_, ciclo) => {
     const visitasDoCiclo = visitasConfirmadas.slice(
       ciclo * visitasPorCartao,
       (ciclo + 1) * visitasPorCartao
@@ -20885,8 +21825,22 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
         <span class="cliente-fidelidade-stamp">${temPresenca ? `<span class="cliente-fidelidade-hexagon" aria-hidden="true"></span><time class="cliente-fidelidade-presence-date" datetime="${visita.dataHora.toISOString()}">${dataNaMarca}</time>` : ""}</span>
       </div>`;
     }).join("");
-    return `<div class="cliente-fidelidade-cycle" aria-label="Cartão ${ciclo + 1}">${selos}</div>`;
-  }).join("");
+    const selosPreview = Array.from({ length: visitasPorCartao }, (_, posicao) => {
+      const visita = visitasDoCiclo[posicao];
+      const marca = visita
+        ? '<span class="cliente-fidelidade-hexagon" aria-hidden="true"></span><span class="cliente-fidelidade-check" aria-hidden="true">✓</span>'
+        : "";
+      return `<div class="cliente-fidelidade-slot${visita ? " is-visited is-presence" : ""}">
+        <span class="cliente-fidelidade-stamp">${marca}</span>
+      </div>`;
+    }).join("");
+    return {
+      completo: `<div class="cliente-fidelidade-cycle" aria-label="Cartão ${ciclo + 1}">${selos}</div>`,
+      previa: `<div class="cliente-fidelidade-cycle">${selosPreview}</div>`
+    };
+  });
+  fidelidadeCycles.innerHTML = ciclosFidelidade.map(ciclo => ciclo.completo).join("");
+  fidelidadePreview.innerHTML = ciclosFidelidade.map(ciclo => ciclo.previa).join("");
 
   const count = card.querySelector("[data-atendimentos-count]");
   const list = card.querySelector("[data-atendimentos-list]");
@@ -20938,7 +21892,6 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
     });
   });
 
-  const proximos = atendimentos.filter(atendimento => atendimento.dataHora >= agora);
   if (proximos.length) {
     proximoEl.dataset.hasUpcoming = "true";
     proximoLabel.textContent = proximos.length === 1
@@ -21589,7 +22542,6 @@ document.addEventListener("DOMContentLoaded", function() {
       }
 
       data.forEach(mensagem => autoMessagesList.appendChild(criarCartaoMensagemAuto(mensagem)));
-      autoMessagesStatus.textContent = `${data.length} mensagem(ns) carregada(s).`;
     } catch (error) {
       console.error("Erro ao carregar mensagens automáticas:", error);
       autoMessagesList.replaceChildren();
@@ -22385,7 +23337,7 @@ function renderizarProximosAgendamentos(eventos) {
     const nomeExibicao = nomesCliente.length > 1
       ? `${nomesCliente[0]} ${nomesCliente[nomesCliente.length - 1]}`
       : nomesCliente[0] || "";
-    const cliente = escaparHtml(nomeExibicao);
+    const cliente = escaparHtml(formatarNomeClienteAgenda(nomeExibicao));
     const sinalPago = valorEmCentavos(evento.ValorSinal) > 0;
     const modalidade = evento.Modalidade ? `${evento.Modalidade} · ` : "";
     const tecnica = escaparHtml(`${modalidade}${tecnicaAgendamento(evento) || "Atendimento"}${evento.Tipo ? ` · ${evento.Tipo}` : ""}`);
@@ -22443,26 +23395,10 @@ let bloqueiosAgenda = new Map();
 let bloqueiosAgendaCarregados = false;
 let canalRealtimeBloqueiosAgenda = null;
 const CHAVE_BLOQUEIOS_AGENDA = "studio-agenda-bloqueios-local";
-const CHAVE_CATALOGO_AGENDAMENTOS = "studio-catalogo-agendamentos";
-const CHAVE_CATALOGO_AGENDAMENTOS_IMPORTADO = "studio-catalogo-agendamentos-supabase-importado";
-const MODALIDADES_INICIAIS_AGENDAMENTO = [
-  {
-    nome: "Extensão de Cílios",
-    tipos: ["Aplicação", "Manutenção"],
-    procedimentos: [{ tipo: "Aplicação", nome: "Foxy Eyes", valor: "" }]
-  },
-  {
-    nome: "Sobrancelhas",
-    tipos: ["Aplicação", "Manutenção"],
-    procedimentos: [{ tipo: "Aplicação", nome: "Henna", valor: "" }]
-  },
-  {
-    nome: "Outros",
-    tipos: ["Aplicação", "Manutenção"],
-    procedimentos: []
-  }
-];
 let catalogoAgendamentos = [];
+let catalogoAgendamentosUserId = null;
+let catalogoAgendamentosRequest = 0;
+window.listStudioAppointmentModalities = () => catalogoAgendamentos.map(modalidade => modalidade.nome);
 const gruposCatalogoAgendamentosExpandidos = new Set();
 let listaModalidadesExpandida = false;
 
@@ -22498,80 +23434,32 @@ function validarCatalogoAgendamentos(catalogo) {
   return normalizado;
 }
 
-function mesclarCatalogosAgendamentos(principal, importado) {
-  const mesclado = validarCatalogoAgendamentos(principal);
-  validarCatalogoAgendamentos(importado).forEach(modalidadeImportada => {
-    let modalidade = mesclado.find(item =>
-      item.nome.toLocaleLowerCase("pt-BR") === modalidadeImportada.nome.toLocaleLowerCase("pt-BR")
-    );
-    if (!modalidade) {
-      mesclado.push(modalidadeImportada);
-      return;
-    }
-
-    modalidadeImportada.tipos.forEach(tipo => {
-      if (!modalidade.tipos.some(item => item.toLocaleLowerCase("pt-BR") === tipo.toLocaleLowerCase("pt-BR"))) {
-        modalidade.tipos.push(tipo);
-      }
-    });
-    modalidadeImportada.procedimentos.forEach(procedimento => {
-      const existe = modalidade.procedimentos.some(item =>
-        item.tipo.toLocaleLowerCase("pt-BR") === procedimento.tipo.toLocaleLowerCase("pt-BR") &&
-        item.nome.toLocaleLowerCase("pt-BR") === procedimento.nome.toLocaleLowerCase("pt-BR")
-      );
-      if (!existe) modalidade.procedimentos.push(procedimento);
-    });
-  });
-  return mesclado;
-}
-
-async function carregarCatalogoAgendamentos() {
-  const importado = localStorage.getItem(CHAVE_CATALOGO_AGENDAMENTOS_IMPORTADO) === "true";
-  const dadosLocais = !importado ? localStorage.getItem(CHAVE_CATALOGO_AGENDAMENTOS) : null;
-  const catalogoLocal = dadosLocais === null
-    ? null
-    : validarCatalogoAgendamentos(JSON.parse(dadosLocais));
+async function carregarCatalogoAgendamentos(userId) {
+  if (!userId) {
+    throw new Error("Entre com sua conta do Studio para carregar suas listas.");
+  }
   const { data, error } = await supabaseDataClient
     .from("studio_catalogo_agendamentos")
     .select("catalogo")
-    .eq("id", "principal")
+    .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
 
-  if (!data) {
-    const padrao = MODALIDADES_INICIAIS_AGENDAMENTO.map(modalidade => ({
-      nome: modalidade.nome,
-      tipos: [...modalidade.tipos],
-      procedimentos: modalidade.procedimentos.map(procedimento => ({ ...procedimento }))
-    }));
-    catalogoAgendamentos = mesclarCatalogosAgendamentos(padrao, catalogoLocal || []);
-    await salvarCatalogoAgendamentos();
-    return;
-  }
-
-  const catalogoRemoto = validarCatalogoAgendamentos(data.catalogo);
-  catalogoAgendamentos = catalogoLocal
-    ? mesclarCatalogosAgendamentos(catalogoRemoto, catalogoLocal)
-    : catalogoRemoto;
-  if (catalogoLocal && JSON.stringify(catalogoAgendamentos) !== JSON.stringify(catalogoRemoto)) {
-    await salvarCatalogoAgendamentos();
-  } else {
-    localStorage.setItem(CHAVE_CATALOGO_AGENDAMENTOS_IMPORTADO, "true");
-    localStorage.removeItem(CHAVE_CATALOGO_AGENDAMENTOS);
-  }
+  return data ? validarCatalogoAgendamentos(data.catalogo) : [];
 }
 
 async function salvarCatalogoAgendamentos() {
+  if (!catalogoAgendamentosUserId) {
+    throw new Error("Não foi possível identificar a conta deste catálogo.");
+  }
   const { error } = await supabaseDataClient
     .from("studio_catalogo_agendamentos")
     .upsert({
-      id: "principal",
+      user_id: catalogoAgendamentosUserId,
       catalogo: catalogoAgendamentos,
       updated_at: new Date().toISOString()
-    });
+    }, { onConflict: "user_id" });
   if (error) throw error;
-  localStorage.setItem(CHAVE_CATALOGO_AGENDAMENTOS_IMPORTADO, "true");
-  localStorage.removeItem(CHAVE_CATALOGO_AGENDAMENTOS);
 }
 
 function valorNumericoValido(valor) {
@@ -22780,10 +23668,11 @@ function renderizarListaCatalogoModalidades() {
     </div>`;
 }
 
-async function configurarCatalogoAgendamentos() {
+async function configurarCatalogoAgendamentos(initialUserId) {
   const form = document.getElementById("formCatalogoAgendamentos");
   const botaoForm = document.getElementById("toggleFormCatalogoAgendamentos");
   const modalForm = document.getElementById("modalCatalogoAgendamentos");
+  const botaoSalvar = form.querySelector('button[type="submit"]');
   const fecharModalForm = () => {
     modalForm.classList.add("hidden");
     botaoForm.setAttribute("aria-expanded", "false");
@@ -22793,6 +23682,69 @@ async function configurarCatalogoAgendamentos() {
   const campoModalidadeNova = document.getElementById("catalogoNovaModalidadeField");
   const inputModalidadeNova = document.getElementById("catalogoNovaModalidade");
   const status = document.getElementById("statusCatalogoAgendamentos");
+
+  botaoForm.disabled = true;
+  botaoSalvar.disabled = true;
+  let loadingUserId = null;
+
+  const renderizarCatalogoAtual = () => {
+    renderizarModalidadesAgendamento("");
+    atualizarOpcoesModalidadeCatalogo();
+    renderizarListaCatalogoModalidades();
+    renderizarListaCatalogoAgendamentos();
+    renderizarTiposAgendamento("");
+    renderizarTecnicasAgendamento("");
+    document.dispatchEvent(new Event("studio-catalogo-agendamentos-atualizado"));
+  };
+
+  const carregarCatalogoDaConta = async userId => {
+    if (userId === catalogoAgendamentosUserId && loadingUserId === null) return;
+    if (userId && userId === loadingUserId) return;
+
+    const requestId = ++catalogoAgendamentosRequest;
+    loadingUserId = userId;
+    catalogoAgendamentosUserId = null;
+    catalogoAgendamentos = [];
+    gruposCatalogoAgendamentosExpandidos.clear();
+    listaModalidadesExpandida = false;
+    botaoSalvar.disabled = true;
+    renderizarCatalogoAtual();
+
+    if (!userId) {
+      status.textContent = "Entre em uma conta ativa para carregar suas modalidades.";
+      if (loadingUserId === userId) loadingUserId = null;
+      return;
+    }
+
+    status.textContent = "Carregando listas sincronizadas...";
+    try {
+      const catalogo = await carregarCatalogoAgendamentos(userId);
+      if (requestId !== catalogoAgendamentosRequest) return;
+      catalogoAgendamentos = catalogo;
+      catalogoAgendamentosUserId = userId;
+      botaoSalvar.disabled = false;
+      renderizarCatalogoAtual();
+      status.textContent = catalogo.length
+        ? "Procedimentos cadastrados para esta conta."
+        : "Nenhuma modalidade cadastrada para esta conta.";
+    } catch (error) {
+      if (requestId !== catalogoAgendamentosRequest) return;
+      status.textContent = `Não foi possível carregar as listas desta conta: ${error.message}`;
+      document.dispatchEvent(new CustomEvent("studio-catalogo-agendamentos-erro", {
+        detail: error.message
+      }));
+      console.error("Erro ao carregar listas do Agendamento:", error);
+    } finally {
+      if (requestId === catalogoAgendamentosRequest) loadingUserId = null;
+    }
+  };
+
+  window.addEventListener("studio-account-access", event => {
+    const hasAppAccess = Boolean(event.detail?.hasAppAccess);
+    const userId = hasAppAccess ? event.detail?.userId : null;
+    botaoForm.disabled = !userId;
+    void carregarCatalogoDaConta(userId);
+  });
 
   botaoForm.addEventListener("click", () => {
     modalForm.classList.remove("hidden");
@@ -22812,26 +23764,7 @@ async function configurarCatalogoAgendamentos() {
     }
   });
 
-  status.textContent = "Carregando listas sincronizadas...";
-  try {
-    await carregarCatalogoAgendamentos();
-    renderizarModalidadesAgendamento();
-    atualizarOpcoesModalidadeCatalogo();
-    renderizarListaCatalogoModalidades();
-    renderizarListaCatalogoAgendamentos();
-    renderizarTiposAgendamento();
-    renderizarTecnicasAgendamento();
-    status.textContent = "Procedimentos Cadastrados.";
-    document.dispatchEvent(new Event("studio-catalogo-agendamentos-atualizado"));
-  } catch (error) {
-    status.textContent = `Não foi possível carregar as listas sincronizadas: ${error.message}`;
-    form.querySelector('button[type="submit"]').disabled = true;
-    document.dispatchEvent(new CustomEvent("studio-catalogo-agendamentos-erro", {
-      detail: error.message
-    }));
-    console.error("Erro ao carregar listas do Agendamento:", error);
-    return;
-  }
+  void carregarCatalogoDaConta(initialUserId);
 
   selectModalidade.addEventListener("change", () => {
     const nova = selectModalidade.value === "__nova";
@@ -22895,6 +23828,10 @@ async function configurarCatalogoAgendamentos() {
       renderizarTiposAgendamento();
       renderizarTecnicasAgendamento();
       status.textContent = `Não foi possível salvar a lista: ${error.message}`;
+      if (/row-level security policy|studio_.*_access_gate/i.test(error.message || "")) {
+        status.textContent =
+          "O Supabase negou a gravação. Confirme se esta sessão pertence à conta ativa proprietária do catálogo.";
+      }
       console.error("Erro ao salvar listas do Agendamento:", error);
     }
   });
@@ -23261,6 +24198,77 @@ function deduplicarAgendamentos(eventos) {
 }
 
 // 🔹 Atualiza os resumos da página HOME para o MÊS ATUAL
+function normalizarTextoCardServico(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function escaparTextoCardServico(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function renderizarCardsServicosDashboard(containerId, eventos, indisponivel = false) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const cards = (window.getStudioDashboardServiceCards?.() || [])
+    .filter(card => card.enabled && card.modality);
+  container.replaceChildren();
+
+  cards.forEach(card => {
+    const nomeNormalizado = normalizarTextoCardServico(card.modality);
+    const eventosServico = indisponivel ? [] : eventos.filter(evento =>
+      normalizarTextoCardServico(evento.Modalidade) === nomeNormalizado
+    );
+    const temPresenca = evento =>
+      String(evento.Presenca || "").trim().toLowerCase() === "sim";
+    const aplicacoes = eventosServico.filter(evento =>
+      normalizarTextoCardServico(tecnicaAgendamento(evento)) === "aplicacao"
+    );
+    const manutencoes = eventosServico.filter(evento =>
+      normalizarTextoCardServico(tecnicaAgendamento(evento)) === "manutencao"
+    );
+    const aplicacoesDetalhe = indisponivel
+      ? "Aplicações: -"
+      : `Aplicações: ${aplicacoes.filter(temPresenca).length}/${aplicacoes.length}`;
+    const manutencoesDetalhe = card.hasMaintenance
+      ? `<div class="metric-detail">${indisponivel
+        ? "Manutenções: -"
+        : `Manutenções: ${manutencoes.filter(temPresenca).length}/${manutencoes.length}`}</div>`
+      : "";
+    const iconClass = nomeNormalizado.includes("cilio")
+      ? "fa-eye"
+      : nomeNormalizado.includes("sobrancelha")
+        ? "fa-wand-magic-sparkles"
+        : "fa-spa";
+    const cardElement = document.createElement("article");
+    cardElement.className = "card home-metric-card home-metric-service px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm";
+    cardElement.innerHTML = `
+      <div class="home-metric-icon"><i class="fas ${iconClass}" aria-hidden="true"></i></div>
+      <div class="home-metric-content">
+        <div class="font-semibold" style="color:#F8C6AF">
+          <span class="numero-grande">${indisponivel ? "-/-" : `${eventosServico.filter(temPresenca).length}/${eventosServico.length}`}</span>
+          <span class="titulo-card">${escaparTextoCardServico(card.modality)}</span>
+        </div>
+        <div class="home-metric-details">
+          <div class="metric-detail">${aplicacoesDetalhe}</div>
+          ${manutencoesDetalhe}
+        </div>
+      </div>
+    `;
+    container.append(cardElement);
+  });
+}
+
 async function atualizarResumosHome() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -23301,54 +24309,7 @@ const eventosDoMes = eventos;
 const totalAgendamentos = eventosDoMes.length;
 const temPresenca = evento => String(evento.Presenca || '').trim().toLowerCase() === 'sim';
 const totalAtendimentos = eventosDoMes.filter(temPresenca).length;
-
-  // =====================================================
-  // 🔹 EXTENSÃO DE CÍLIOS
-  // =====================================================
-  const eventosCilios = eventosDoMes.filter(e =>
-    (e.Modalidade || '').toLowerCase().includes('cílios')
-  );
-  const atendimentosCilios = eventosCilios.filter(temPresenca).length;
-
-  const ciliosAplicacoes = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'aplicação'
-  ).length;
-  const ciliosAplicacoesComPresenca = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'aplicação' && temPresenca(e)
-  ).length;
-
-  const ciliosManutencoes = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'manutenção'
-  ).length;
-  const ciliosManutencoesComPresenca = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'manutenção' && temPresenca(e)
-  ).length;
-
-  // =====================================================
-  // 🔹 SOBRANCELHAS
-  // =====================================================
-  const eventosSobrancelhas = eventosDoMes.filter(e =>
-    (e.Modalidade || '').toLowerCase().includes('sobrancelha')
-  );
-  const atendimentosSobrancelhas = eventosSobrancelhas.filter(temPresenca).length;
-
-  const sobraAplicacoes = eventosSobrancelhas.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'aplicação'
-  ).length;
-  const sobraAplicacoesComPresenca = eventosSobrancelhas.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'aplicação' && temPresenca(e)
-  ).length;
-
-  const sobraManutencoes = eventosSobrancelhas.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'manutenção'
-  ).length;
-  const sobraManutencoesComPresenca = eventosSobrancelhas.filter(e =>
-    tecnicaAgendamento(e).toLowerCase() === 'manutenção' && temPresenca(e)
-  ).length;
-
-  // =====================================================
-  // 🔹 ATUALIZA OS CARDS
-  // =====================================================
+renderizarCardsServicosDashboard("homeServiceCards", eventosDoMes);
 
 // Agendamentos
 const elAgendamentos = document.getElementById("agendamentos");
@@ -23357,38 +24318,6 @@ if (elAgendamentos) {
     <span class="numero-grande">${totalAtendimentos}/${totalAgendamentos}</span>
     <span class="titulo-card">Atend / Agendam.</span>
   `;
-}
-
-// Extensão de Cílios
-const elCiliosTotal = document.getElementById("ciliosTotal");
-const elCiliosDetalhe = document.getElementById("ciliosDetalhe");
-
-if (elCiliosTotal) {
-  elCiliosTotal.innerHTML = `
-    <span class="numero-grande">${atendimentosCilios}/${eventosCilios.length}</span>
-    <span class="titulo-card">Extensão Cílios</span>
-  `;
-}
-
-// ❗ NÃO MEXE NOS DETALHES
-if (elCiliosDetalhe) {
-  elCiliosDetalhe.textContent = `Aplicações: ${ciliosAplicacoesComPresenca}/${ciliosAplicacoes}  Manutenções: ${ciliosManutencoesComPresenca}/${ciliosManutencoes}`;
-}
-
-// Sobrancelhas
-const elSobraTotal = document.getElementById("sobraTotal");
-const elSobraDetalhe = document.getElementById("sobraDetalhe");
-
-if (elSobraTotal) {
-  elSobraTotal.innerHTML = `
-    <span class="numero-grande">${atendimentosSobrancelhas}/${eventosSobrancelhas.length}</span>
-    <span class="titulo-card">Sobrancelhas</span>
-  `;
-}
-
-// ❗ NÃO MEXE NOS DETALHES
-if (elSobraDetalhe) {
-  elSobraDetalhe.textContent = `Aplicações: ${sobraAplicacoesComPresenca}/${sobraAplicacoes}  Manutenções: ${sobraManutencoesComPresenca}/${sobraManutencoes}`;
 }
 
 const elClientesAtivos = document.getElementById("clientesAtivos");
@@ -23412,18 +24341,11 @@ if (elClientesAtivosDelta) {
   console.error("Erro ao atualizar resumos da home:", err);
 
   const elAgendamentos = document.getElementById("agendamentos");
-  const elCiliosTotal = document.getElementById("ciliosTotal");
-  const elCiliosDetalhe = document.getElementById("ciliosDetalhe");
-  const elSobraTotal = document.getElementById("sobraTotal");
-  const elSobraDetalhe = document.getElementById("sobraDetalhe");
   const elClientesAtivos = document.getElementById("clientesAtivos");
   const elClientesAtivosDelta = document.getElementById("clientesAtivosDelta");
 
   if (elAgendamentos) elAgendamentos.textContent = `Atend / Agendam. -/-`;
-  if (elCiliosTotal) elCiliosTotal.textContent = `Extensão de Cílios -`;
-  if (elCiliosDetalhe) elCiliosDetalhe.textContent = `Aplic.: - | Manut.: -`;
-  if (elSobraTotal) elSobraTotal.textContent = `Sobrancelhas -`;
-  if (elSobraDetalhe) elSobraDetalhe.textContent = `Aplic.: - | Manut.: -`;
+  renderizarCardsServicosDashboard("homeServiceCards", [], true);
   if (elClientesAtivos) elClientesAtivos.textContent = `Clientes ativos -`;
   if (elClientesAtivosDelta) elClientesAtivosDelta.textContent = `Sem dados do mês anterior`;
 }
@@ -23475,55 +24397,12 @@ const totalAgendamentos = eventosDoMes.length;
 
   const temPresenca = evento => String(evento.Presenca || '').trim().toLowerCase() === 'sim';
   const totalAtendimentos = eventosDoMes.filter(temPresenca).length;
-
-  // 🔹 EXTENSÃO DE CÍLIOS
-  const eventosCilios = eventosDoMes.filter(e =>
-    (e.Modalidade || '').toLowerCase().includes('cílios')
-  );
-  const atendimentosCilios = eventosCilios.filter(temPresenca).length;
-
-  const ciliosAplicacao = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'aplicação'
-  ).length;
-  const ciliosAplicacaoComPresenca = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'aplicação' && temPresenca(e)
-  ).length;
-
-  const ciliosManutencao = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'manutenção'
-  ).length;
-  const ciliosManutencaoComPresenca = eventosCilios.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'manutenção' && temPresenca(e)
-  ).length;
-
-  // 🔹 SOBRANCELHAS
-  const eventosSobra = eventosDoMes.filter(e =>
-    (e.Modalidade || '').toLowerCase().includes('sobrancelha')
-  );
-  const atendimentosSobra = eventosSobra.filter(temPresenca).length;
-
-  const sobraAplicacao = eventosSobra.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'aplicação'
-  ).length;
-  const sobraAplicacaoComPresenca = eventosSobra.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'aplicação' && temPresenca(e)
-  ).length;
-
-  const sobraManutencao = eventosSobra.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'manutenção'
-  ).length;
-  const sobraManutencaoComPresenca = eventosSobra.filter(e =>
-    tecnicaAgendamento(e).trim().toLowerCase() === 'manutenção' && temPresenca(e)
-  ).length;
+  renderizarCardsServicosDashboard("agendaServiceCards", eventosDoMes);
 
   // 🔹 ELEMENTOS DA AGENDA
   const elAg = document.getElementById("agendaAgendamentos");
   const elClientesAtivos = document.getElementById("agendaClientesAtivos");
   const elClientesAtivosDelta = document.getElementById("agendaClientesAtivosDelta");
-  const elCiliosTotal = document.getElementById("agendaCiliosTotal");
-  const elCiliosDet = document.getElementById("agendaCiliosDetalhe");
-  const elSobraTotal = document.getElementById("agendaSobraTotal");
-  const elSobraDet = document.getElementById("agendaSobraDetalhe");
 
 if (elAg) elAg.innerHTML = `
   <span class="numero-grande">${totalAtendimentos}/${totalAgendamentos}</span>
@@ -23539,46 +24418,29 @@ if (elClientesAtivosDelta) {
   elClientesAtivosDelta.innerHTML = `<span style="color:${corDelta}; font-weight:400">${sinal} ${Math.abs(deltaClientes)}</span> <span>Novos vs. Mês Anterior</span>`;
 }
 
-if (elCiliosTotal) {
-  elCiliosTotal.innerHTML = `
-    <span class="numero-grande">${atendimentosCilios}/${eventosCilios.length}</span>
-    <span class="titulo-card">Extensão Cílios</span>
-  `;
-}
-
-  if (elCiliosDet) {
-    elCiliosDet.textContent = `Aplicações: ${ciliosAplicacaoComPresenca}/${ciliosAplicacao}  Manutenções: ${ciliosManutencaoComPresenca}/${ciliosManutencao}`;
-  }
-if (elSobraTotal) {
-  elSobraTotal.innerHTML = `
-    <span class="numero-grande">${atendimentosSobra}/${eventosSobra.length}</span>
-    <span class="titulo-card">Sobrancelhas</span>
-  `;
-}
-
-  if (elSobraDet) {
-    elSobraDet.textContent = `Aplicações: ${sobraAplicacaoComPresenca}/${sobraAplicacao}  Manutenções: ${sobraManutencaoComPresenca}/${sobraManutencao}`;
-  }
-
 } catch (err) {
   console.error("Erro ao atualizar resumos da agenda:", err);
 
   const fallback = {
     agendaClientesAtivos: "Clientes Ativos -",
     agendaClientesAtivosDelta: "Sem dados do mês anterior",
-    agendaAgendamentos: "Atend / Agendam. -/-",
-    agendaCiliosTotal: "Extensão de Cílios -",
-    agendaCiliosDetalhe: "Aplic.: - | Manut.: -",
-    agendaSobraTotal: "Sobrancelhas -",
-    agendaSobraDetalhe: "Aplic.: - | Manut.: -"
+    agendaAgendamentos: "Atend / Agendam. -/-"
   };
 
   Object.entries(fallback).forEach(([id, texto]) => {
     const el = document.getElementById(id);
     if (el) el.textContent = texto;
   });
+  renderizarCardsServicosDashboard("agendaServiceCards", [], true);
 }
 }
+
+window.addEventListener("studio-dashboard-service-cards-updated", () => {
+  if (typeof atualizarResumosHome === "function") void atualizarResumosHome();
+  if (typeof agendaCalendar !== "undefined" && agendaCalendar?.view) {
+    void atualizarResumosAgenda({ view: agendaCalendar.view });
+  }
+});
 
 // 🔹 Renderiza o calendário
 async function renderAgendaCalendar() {
@@ -23993,7 +24855,7 @@ document.addEventListener("DOMContentLoaded", () => {
     studioLoginScreen.classList.remove("hidden");
     studioLoginScreen.setAttribute("aria-hidden", "false");
     window.dispatchEvent(new CustomEvent("studio-account-access", {
-      detail: { isManager: false, hasAppAccess: false, pendingCount: 0 }
+      detail: { isManager: false, hasAppAccess: false, userId: null, pendingCount: 0 }
     }));
   }
 
@@ -24054,11 +24916,15 @@ document.addEventListener("DOMContentLoaded", () => {
       studioLoginScreen.setAttribute("aria-hidden", "true");
       if (!studioCatalogSetupStarted) {
         studioCatalogSetupStarted = true;
-        void configurarCatalogoAgendamentos();
+        void configurarCatalogoAgendamentos(session.user.id);
       }
       await atualizarSessaoAgenda(session);
       window.dispatchEvent(new CustomEvent("studio-account-access", {
-        detail: { isManager: Boolean(data.isManager), hasAppAccess: true }
+        detail: {
+          isManager: Boolean(data.isManager),
+          hasAppAccess: true,
+          userId: session.user.id
+        }
       }));
       studioAccessMonitor = window.setInterval(async () => {
         const { data: currentSession, error: sessionError } = await supabaseClient.auth.getSession();
@@ -24795,7 +25661,9 @@ document.addEventListener("DOMContentLoaded", () => {
     window.applyStudioAnamneseVisibility(document, window.getStudioAnamneseSettings?.().visibility);
 
     // Busca dados completos do cliente
-    const clienteCompleto = clientesData.find(c => c.Nome === dadosAgendamento.Cliente);
+    const clienteCompleto = clientesData.find(c =>
+      normalizarNomeCliente(c.Nome) === normalizarNomeCliente(dadosAgendamento.Cliente)
+    );
 
     // Preenche Bloco 1
     document.getElementById("anamneseData").value = dadosAgendamento.Data;
