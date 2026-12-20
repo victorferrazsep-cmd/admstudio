@@ -14109,6 +14109,18 @@ button.agendamento-finalizar-button *,
   margin-left: auto;
 }
 
+.anamnese-question-editor-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.anamnese-question-editor-heading-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .anamnese-question-editor-heading h4 {
   margin: 0;
   color: #17243a !important;
@@ -14118,6 +14130,23 @@ button.agendamento-finalizar-button *,
 .anamnese-question-editor-heading p {
   margin: 0.3rem 0 0;
   color: #647184 !important;
+}
+
+#configuracoesPage .anamnese-question-editor-heading p {
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+#configuracoesPage #anamneseModulesButton {
+  border-color: #374151 !important;
+  background: #374151 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+#configuracoesPage #anamneseModulesButton:hover:not(:disabled) {
+  border-color: #1f2937 !important;
+  background: #1f2937 !important;
 }
 
 .anamnese-settings-switch {
@@ -14195,6 +14224,15 @@ button.agendamento-finalizar-button *,
   gap: 0.45rem;
 }
 
+.anamnese-module-groups {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#configuracoesPage .anamnese-settings-group[hidden] {
+  display: none !important;
+}
+
 #configuracoesPage .anamnese-settings-group {
   min-width: 0;
   margin: 0;
@@ -14205,20 +14243,318 @@ button.agendamento-finalizar-button *,
 }
 
 #configuracoesPage .anamnese-settings-group legend {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding: 0 0.35rem;
   color: #374151 !important;
   font-size: 0.8rem;
   font-weight: 700;
 }
 
-#configuracoesPage .anamnese-settings-technique-legend {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+.anamnese-settings-module-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.anamnese-settings-technique-switch {
+#configuracoesPage .anamnese-settings-group > .anamnese-settings-module-empty {
+  min-height: 1.8rem;
+  display: flex;
+  align-items: center;
+  margin: 0.75rem 0 0;
+  padding: 0.3rem 0.45rem;
+  border: 1px dashed #d7dee7;
+  border-radius: 0.4rem;
+  color: #647184;
   font-size: 0.68rem;
+}
+
+#configuracoesPage .anamnese-settings-group.is-drop-target {
+  border-color: #72d5a3;
+  background: #e8f8f0;
+  box-shadow: 0 0 0 2px rgba(8, 164, 91, 0.12);
+}
+
+#configuracoesPage .anamnese-settings-drag-handle {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  min-height: 1.8rem;
+  flex: 0 0 1.8rem;
+  place-items: center;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  color: #647184;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.anamnese-settings-drag-handle:active,
+.anamnese-settings-field.is-dragging .anamnese-settings-drag-handle {
+  cursor: grabbing;
+}
+
+#configuracoesPage .anamnese-settings-field.is-dragging {
+  opacity: 0.45;
+}
+
+.anamnese-module-manager-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid #e5e9ee;
+  border-radius: 0.6rem;
+  background: #ffffff;
+}
+
+.anamnese-module-manager-heading {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.anamnese-module-manager-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: #374151;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.anamnese-module-manager-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#anamneseModulesModalContent .anamnese-modules-heading-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+#configuracoesPage .anamnese-module-delete {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  place-items: center;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #647184;
+  cursor: pointer;
+}
+
+#configuracoesPage .anamnese-module-delete:hover:not(:disabled) {
+  background: transparent;
+  color: #b91c1c;
+}
+
+#configuracoesPage .anamnese-module-delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+#anamneseModulesModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#anamneseModulesModal.hidden,
+#anamneseModulesModal[hidden] {
+  display: none;
+}
+
+#anamneseModulesModalContent {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  border: 1px solid #edf0f3;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(23, 36, 58, 0.18);
+  color: #17243a;
+}
+
+#anamneseModulesModalContent .app-form-heading {
+  margin-bottom: 0.85rem;
+}
+
+#anamneseModulesModalContent .app-form-heading h2 {
+  color: #17243a;
+}
+
+#anamneseModulesModalContent .app-form-heading p {
+  color: #647184;
+}
+
+.anamnese-modules-list {
+  display: grid;
+  max-height: 35vh;
+  gap: 0.45rem;
+  overflow: auto;
+}
+
+.anamnese-module-create-area {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e5e9ee;
+}
+
+.anamnese-module-create-form {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.anamnese-module-create-form[hidden] {
+  display: none !important;
+}
+
+.anamnese-module-modal-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.anamnese-module-create-form > label {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.35rem;
+  color: #374151;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+#anamneseModulesModalContent #anamneseModuleName {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #d7dee7;
+  border-radius: 0.55rem;
+  background: #f3f4f6;
+  color: #17243a;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+#anamneseModulesModalContent .anamnese-settings-status {
+  grid-column: 1 / -1;
+}
+
+#anamneseModulesModalContent .anamnese-module-modal-actions [hidden] {
+  display: none !important;
+}
+
+#anamneseModulesModal #anamneseModulesModalContent .anamnese-settings-visibility {
+  position: static;
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem !important;
+  place-items: center;
+  padding: 0 !important;
+  border: 1px solid #e5e9ee;
+  border-radius: 0.45rem;
+  background: #ffffff;
+  color: #647184;
+  cursor: pointer;
+}
+
+#anamneseModulesModal #anamneseModulesModalContent .anamnese-settings-visibility:hover:not(:disabled) {
+  border-color: #b6e4cc !important;
+  background: #e8f8f0 !important;
+  color: #07864d;
+}
+
+#anamneseModulesModalContent .anamnese-module-delete {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem !important;
+  place-items: center;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #647184;
+  cursor: pointer;
+}
+
+#anamneseModulesModalContent .anamnese-module-delete:hover:not(:disabled) {
+  background: transparent;
+  color: #b91c1c;
+}
+
+#anamneseModulesModalContent .anamnese-module-delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+#anamneseModulesModalContent .anamnese-module-modal-actions > button {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 2.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+#anamneseModulesModalContent #anamneseModulesClose {
+  justify-self: center;
+  min-height: 2.1rem;
+  margin: 0.15rem 0 0;
+  padding: 0.65rem 0.75rem 0.25rem !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #647184;
+  font-size: 0.82rem;
+}
+
+#anamneseModulesModalContent #anamneseModulesClose:hover {
+  background: transparent !important;
+  color: #07864d;
+}
+
+#anamneseModulesModalContent #anamneseModuleCreateSubmit {
+  min-height: 2.55rem;
+  margin-top: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
 }
 
 #configuracoesPage .anamnese-settings-group > p {
@@ -14258,6 +14594,32 @@ button.agendamento-finalizar-button *,
   min-width: 0;
   align-items: center;
   gap: 0.5rem;
+}
+
+.anamnese-settings-item-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.anamnese-question-delete {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  min-height: 1.8rem !important;
+  place-items: center;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent !important;
+  color: #647184;
+  cursor: pointer;
+}
+
+.anamnese-question-delete:hover {
+  background: #fef2f2 !important;
+  color: #b91c1c;
 }
 
 #configuracoesPage .anamnese-settings-item-toggle {
@@ -14566,6 +14928,15 @@ button.agendamento-finalizar-button *,
   }
 
   .anamnese-preview-dialog {
+    max-height: 95vh;
+    padding: 0.75rem;
+  }
+
+  #anamneseModulesModal {
+    padding: 0.5rem;
+  }
+
+  #anamneseModulesModalContent {
     max-height: 95vh;
     padding: 0.75rem;
   }
@@ -18908,10 +19279,17 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           </div>
           <div id="anamneseQuestionEditor" class="anamnese-question-editor" aria-labelledby="anamneseQuestionsTitle">
             <div class="anamnese-question-editor-heading">
-              <h4 id="anamneseQuestionsTitle">Personalize os campos</h4>
-              <p>Os campos abaixo seguem a organização da ficha de anamnese. Edite o texto diretamente.</p>
+              <div class="anamnese-question-editor-heading-copy">
+                <h4 id="anamneseQuestionsTitle">Personalize os campos</h4>
+                <p>Edite os campos conforme sua ficha de anamnese.</p>
+              </div>
+              <button id="anamneseModulesButton" type="button" class="btn-primary catalogo-agendamento-form-toggle"
+                aria-haspopup="dialog" aria-controls="anamneseModulesModal">
+                + Módulos
+              </button>
             </div>
-            <fieldset class="anamnese-settings-group">
+            <div id="anamneseModuleGroups" class="anamnese-module-groups">
+            <fieldset class="anamnese-settings-group" data-anamnese-module="avaliacao">
               <legend>Avaliação</legend>
               <div class="anamnese-question-grid">
                 <input id="anamneseQuestionPrimeiraVez" data-anamnese-question="primeiraVez" data-anamnese-answer-type="sim-nao" aria-label="Texto da pergunta 1 da avaliação" type="text" maxlength="120" required>
@@ -18925,18 +19303,8 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
                 <input id="anamneseQuestionObservacao" data-anamnese-question="observacao" data-anamnese-answer-type="digitar" aria-label="Texto da pergunta de observação" type="text" maxlength="160" required>
               </div>
             </fieldset>
-            <fieldset class="anamnese-settings-group">
-              <legend class="anamnese-settings-technique-legend">
-                <span>Técnica Realizada</span>
-                <label class="anamnese-settings-switch anamnese-settings-technique-switch">
-                  <span id="anamneseTechniqueSwitchValue">Sim</span>
-                  <input id="anamneseTechniqueEnabled" type="checkbox" role="switch" checked
-                    aria-label="Incluir Técnica Realizada na ficha de anamnese">
-                  <span class="anamnese-settings-switch-track" aria-hidden="true">
-                    <span class="anamnese-settings-switch-thumb"></span>
-                  </span>
-                </label>
-              </legend>
+            <fieldset class="anamnese-settings-group" data-anamnese-module="tecnica-realizada">
+              <legend>Técnica Realizada</legend>
               <p>Personalize os títulos dos campos conforme os procedimentos oferecidos.</p>
               <div class="anamnese-settings-technique-grid">
                 <input id="anamneseQuestionCampoMapping" data-anamnese-question="campoMapping" data-anamnese-answer-type="digitar" aria-label="Título do campo técnico 1" type="text" maxlength="80" required>
@@ -18947,6 +19315,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
                 <input id="anamneseQuestionCampoNaoListados" data-anamnese-question="campoNaoListados" data-anamnese-answer-type="digitar" aria-label="Título do campo técnico 6" type="text" maxlength="80" required>
               </div>
             </fieldset>
+            </div>
           </div>
           <div class="anamnese-settings-actions">
             <p id="anamneseSettingsStatus" class="anamnese-settings-status" role="status" aria-live="polite"></p>
@@ -18957,6 +19326,40 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           </div>
         </form>
       </section>
+      <div id="anamneseModulesModal" class="hidden" role="dialog" aria-modal="true"
+        aria-labelledby="anamneseModulesTitle" aria-describedby="anamneseModulesDescription">
+        <button type="button" class="absolute inset-0 border-0 bg-transparent" data-fechar-modulos-anamnese
+          aria-label="Fechar módulos da anamnese"></button>
+        <div id="anamneseModulesModalContent" class="relative z-10">
+          <div class="app-form-heading">
+            <span class="app-form-heading-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+            <div>
+              <h2 id="anamneseModulesTitle">Módulos da anamnese</h2>
+              <p id="anamneseModulesDescription">Organize e configure os módulos da ficha.</p>
+            </div>
+            <div class="anamnese-modules-heading-actions">
+              <button type="button" id="anamneseModuleCreateToggle"
+                class="btn-primary catalogo-agendamento-form-toggle"
+                aria-expanded="false" aria-controls="anamneseModuleCreateForm">Criar Módulo</button>
+            </div>
+          </div>
+          <div id="anamneseModulesList" class="anamnese-modules-list" aria-label="Módulos cadastrados"></div>
+          <p id="anamneseModuleStatus" class="anamnese-settings-status" role="status" aria-live="polite"></p>
+          <div class="anamnese-module-create-area">
+            <form id="anamneseModuleCreateForm" class="anamnese-module-create-form" hidden>
+              <label for="anamneseModuleName">Nome do módulo
+                <input id="anamneseModuleName" type="text" maxlength="60" required>
+              </label>
+            </form>
+            <div class="anamnese-module-modal-actions">
+              <button type="button" id="anamneseModulesClose" class="catalogo-agendamento-form-close"
+                data-fechar-modulos-anamnese>Fechar</button>
+              <button type="button" id="anamneseModuleCreateSubmit"
+                class="btn-primary rounded-md font-semibold">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div id="anamnesePreviewModal" class="anamnese-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="anamnesePreviewTitle">
         <button type="button" class="anamnese-preview-backdrop" data-fechar-preview-anamnese aria-label="Fechar visualização"></button>
         <div class="anamnese-preview-dialog">
@@ -19407,6 +19810,9 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           .filter(value => value !== resetAccentValue)
       );
       let settingsUserId = null;
+      let faviconRenderRequest = 0;
+      let requestedFaviconSource = null;
+      let appLogoRenderRequest = 0;
 
       function colorChannels(hex) {
         const match = /^#([\da-f]{6})$/i.exec(hex);
@@ -19471,14 +19877,55 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         const source = settingsUserId
           ? logo || defaultFavicon
           : productFavicon;
-        if (faviconLink) {
-          faviconLink.href = source;
-          faviconLink.type = /^data:([^;,]+)/.exec(source)?.[1] ||
-            (source.split("?")[0].toLowerCase().endsWith(".svg") ? "image/svg+xml" : "image/png");
-        }
         if (preview) {
           preview.src = source;
         }
+        if (!faviconLink || source === requestedFaviconSource) return;
+        requestedFaviconSource = source;
+        const requestId = ++faviconRenderRequest;
+        const setFavicon = (href, type) => {
+          if (requestId !== faviconRenderRequest) return;
+          const currentLink = document.getElementById("appFavicon");
+          if (!currentLink) return;
+          const replacement = currentLink.cloneNode();
+          replacement.href = href;
+          replacement.type = type;
+          currentLink.replaceWith(replacement);
+          const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (appleTouchIcon) appleTouchIcon.href = href;
+        };
+        if (!/^data:image\//i.test(source)) {
+          const type = source.split("?")[0].toLowerCase().endsWith(".svg")
+            ? "image/svg+xml"
+            : "image/png";
+          setFavicon(source, type);
+          return;
+        }
+
+        const image = new Image();
+        image.onload = () => {
+          if (requestId !== faviconRenderRequest) return;
+          const size = 180;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext("2d");
+          if (!context) {
+            console.error("Could not prepare the custom favicon image.");
+            return;
+          }
+          const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+          const width = image.naturalWidth * scale;
+          const height = image.naturalHeight * scale;
+          context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+          setFavicon(canvas.toDataURL("image/png"), "image/png");
+        };
+        image.onerror = () => {
+          if (requestId === faviconRenderRequest) {
+            console.error("Could not load the custom favicon image.");
+          }
+        };
+        image.src = source;
       }
 
       function renderLogo(logo, appName) {
@@ -19492,8 +19939,30 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         }
         if (visualFallback) visualFallback.hidden = Boolean(logo);
         if (appLogo) {
-          appLogo.src = logo || "Assets/logo.png";
           appLogo.alt = `Logo ${settingsUserId ? appName || defaultAppName : productAppName}`;
+          const source = logo || "Assets/logo.png";
+          const requestId = ++appLogoRenderRequest;
+          if (appLogo.getAttribute("src") === source && appLogo.complete && appLogo.naturalWidth > 0) {
+            appLogo.style.visibility = "";
+            return;
+          }
+          appLogo.style.visibility = "hidden";
+          appLogo.onload = () => {
+            if (requestId === appLogoRenderRequest) appLogo.style.visibility = "";
+          };
+          appLogo.onerror = () => {
+            if (requestId !== appLogoRenderRequest) return;
+            console.error("Could not load the selected application logo.");
+            if (source !== "Assets/logo.png") {
+              appLogo.src = "Assets/logo.png";
+            } else {
+              appLogo.style.visibility = "";
+            }
+          };
+          appLogo.src = source;
+          if (appLogo.complete && appLogo.naturalWidth > 0) {
+            appLogo.style.visibility = "";
+          }
         }
       }
 
@@ -19858,11 +20327,33 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       const form = document.getElementById("anamneseSettingsForm");
       const enabledInput = document.getElementById("anamneseSettingsEnabled");
       const enabledText = document.getElementById("anamneseSettingsSwitchValue");
-      const techniqueEnabledInput = document.getElementById("anamneseTechniqueEnabled");
-      const techniqueEnabledText = document.getElementById("anamneseTechniqueSwitchValue");
       const editor = document.getElementById("anamneseQuestionEditor");
       const questionInputs = Array.from(form.querySelectorAll("[data-anamnese-question]"));
-      const visibilityButtons = [];
+      const defaultModuleGroups = new Map(
+        Array.from(editor.querySelectorAll(".anamnese-settings-group[data-anamnese-module]"))
+          .map(group => [group.dataset.anamneseModule, group])
+      );
+      const defaultModuleDefinitions = Array.from(defaultModuleGroups, ([id, group]) => ({
+        id,
+        name: group.querySelector("legend").textContent.trim(),
+        questionKeys: Array.from(group.querySelectorAll("[data-anamnese-question]"))
+          .map(input => input.dataset.anamneseQuestion)
+      }));
+      const defaultModuleIdByQuestion = Object.fromEntries(defaultModuleDefinitions.flatMap(module =>
+        module.questionKeys.map(key => [key, module.id])
+      ));
+      const techniqueQuestionKeys = questionInputs
+        .map(input => input.dataset.anamneseQuestion)
+        .filter(key => key.startsWith("campo"));
+      const moduleGroupsContainer = document.getElementById("anamneseModuleGroups");
+      const modulesButton = document.getElementById("anamneseModulesButton");
+      const modulesModal = document.getElementById("anamneseModulesModal");
+      const modulesList = document.getElementById("anamneseModulesList");
+      const moduleCreateToggle = document.getElementById("anamneseModuleCreateToggle");
+      const moduleCreateForm = document.getElementById("anamneseModuleCreateForm");
+      const moduleNameInput = document.getElementById("anamneseModuleName");
+      const moduleCreateSubmit = document.getElementById("anamneseModuleCreateSubmit");
+      const moduleStatus = document.getElementById("anamneseModuleStatus");
       const answerTypeControls = [];
       const submitButton = form.querySelector('button[type="submit"]');
       const status = document.getElementById("anamneseSettingsStatus");
@@ -19870,6 +20361,8 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       const previewModal = document.getElementById("anamnesePreviewModal");
       const previewContent = document.getElementById("anamnesePreviewContent");
       let currentUserId = null;
+      let touchDragState = null;
+      let draggedQuestionKey = null;
       let settingsLoadRequest = 0;
       submitButton.disabled = true;
       const allowedAnswerTypes = new Set(["sim-nao", "opcoes", "resposta-aberta"]);
@@ -19949,6 +20442,15 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
           const header = document.createElement("div");
           header.className = "anamnese-settings-item-header";
+          const dragHandle = document.createElement("button");
+          dragHandle.type = "button";
+          dragHandle.className = "anamnese-settings-drag-handle";
+          dragHandle.draggable = true;
+          dragHandle.setAttribute("aria-label", `Arrastar ${input.getAttribute("aria-label")} para outro módulo`);
+          const grip = document.createElement("i");
+          grip.className = "fas fa-grip-lines";
+          grip.setAttribute("aria-hidden", "true");
+          dragHandle.append(grip);
           const itemToggle = document.createElement("button");
           itemToggle.type = "button";
           itemToggle.className = "anamnese-settings-item-toggle";
@@ -19962,21 +20464,32 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           itemChevron.setAttribute("aria-hidden", "true");
           itemToggle.append(itemTitle, itemChevron);
 
+          const itemActions = document.createElement("div");
+          itemActions.className = "anamnese-settings-item-actions";
+          const visibilityButton = document.createElement("button");
+          visibilityButton.type = "button";
+          visibilityButton.className = "anamnese-settings-visibility anamnese-question-visibility";
+          visibilityButton.dataset.anamneseQuestionVisibility = fieldKey;
+          const visibilityIcon = document.createElement("i");
+          visibilityIcon.setAttribute("aria-hidden", "true");
+          visibilityButton.append(visibilityIcon);
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "anamnese-question-delete";
+          deleteButton.dataset.anamneseQuestionDelete = fieldKey;
+          deleteButton.setAttribute("aria-label", `Excluir pergunta ${itemTitle.textContent}`);
+          deleteButton.title = "Excluir pergunta da ficha";
+          const deleteIcon = document.createElement("i");
+          deleteIcon.className = "fas fa-trash";
+          deleteIcon.setAttribute("aria-hidden", "true");
+          deleteButton.append(deleteIcon);
+          itemActions.append(visibilityButton, deleteButton);
+
           const control = document.createElement("div");
           control.className = "anamnese-settings-input-wrap";
           const questionLabel = document.createElement("span");
           questionLabel.className = "anamnese-settings-field-label";
           questionLabel.textContent = "Pergunta:";
-          const visibilityButton = document.createElement("button");
-          visibilityButton.type = "button";
-          visibilityButton.className = "anamnese-settings-visibility";
-          visibilityButton.dataset.anamneseVisibilityToggle = fieldKey;
-          visibilityButton.setAttribute("aria-label", "Ocultar este campo na anamnese");
-          visibilityButton.setAttribute("aria-pressed", "false");
-          const eyeIcon = document.createElement("i");
-          eyeIcon.className = "fas fa-eye";
-          eyeIcon.setAttribute("aria-hidden", "true");
-          visibilityButton.append(eyeIcon);
 
           const answerConfig = document.createElement("div");
           answerConfig.className = "anamnese-settings-answer-config";
@@ -20016,7 +20529,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
           input.parentElement.replaceChild(field, input);
           field.append(header, fieldContent);
-          header.append(itemToggle, visibilityButton);
+          header.append(dragHandle, itemToggle, itemActions);
           fieldContent.append(control, answerConfig);
           control.append(questionLabel, input);
           itemToggle.addEventListener("click", () => {
@@ -20027,7 +20540,6 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             }, expanded);
             status.textContent = "";
           });
-          visibilityButtons.push(visibilityButton);
           answerTypeControls.push({
             key: fieldKey,
             answerTypeSelect,
@@ -20035,6 +20547,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             fieldContent,
             itemToggle,
             itemTitle,
+            deleteButton,
             questionInput: input
           });
         });
@@ -20053,8 +20566,9 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           control.key === input.dataset.anamneseQuestion
         );
         if (fieldControl) {
-          fieldControl.itemTitle.textContent =
-            input.value.trim() || input.getAttribute("aria-label") || "Campo da anamnese";
+          const title = input.value.trim() || input.getAttribute("aria-label") || "Campo da anamnese";
+          fieldControl.itemTitle.textContent = title;
+          fieldControl.deleteButton.setAttribute("aria-label", `Excluir pergunta ${title}`);
         }
       }
 
@@ -20062,6 +20576,64 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         const questions = value?.perguntas || value?.questions;
         const visibility = value?.campos_visiveis || value?.visibility;
         const answerSettings = questions?.__studioSettings || value?.answerSettings || value || {};
+        const normalizedVisibility = Object.fromEntries([...Object.keys(defaultQuestions), "tecnicaRealizada"].map(key => [
+          key,
+          typeof visibility?.[key] === "boolean" ? visibility[key] : true
+        ]));
+        if (!Array.isArray(answerSettings.modules) && normalizedVisibility.tecnicaRealizada === false) {
+          techniqueQuestionKeys.forEach(key => { normalizedVisibility[key] = false; });
+        }
+
+        const deletedModuleIds = new Set(
+          (Array.isArray(answerSettings.deletedModuleIds) ? answerSettings.deletedModuleIds : [])
+            .filter(id => defaultModuleGroups.has(id))
+        );
+        const deletedQuestionKeys = new Set(
+          (Array.isArray(answerSettings.deletedQuestionKeys) ? answerSettings.deletedQuestionKeys : [])
+            .filter(key => Object.hasOwn(defaultQuestions, key))
+        );
+        deletedQuestionKeys.forEach(key => { normalizedVisibility[key] = false; });
+        const modulesById = new Map();
+        const customModules = [];
+        const assignedQuestions = new Set();
+        if (Array.isArray(answerSettings.modules)) {
+          answerSettings.modules.forEach(module => {
+            if (!module || typeof module.id !== "string") return;
+            const defaultModule = defaultModuleDefinitions.find(item => item.id === module.id);
+            if (defaultModule && deletedModuleIds.has(defaultModule.id)) return;
+            const id = defaultModule?.id || (/^module-[a-z0-9-]{1,80}$/i.test(module.id) ? module.id : null);
+            const name = defaultModule?.name || (typeof module.name === "string" ? module.name.trim().slice(0, 60) : "");
+            if (!id || !name || modulesById.has(id)) return;
+            const questionKeys = [];
+            const storedKeys = Array.isArray(module.questionKeys) ? module.questionKeys : [];
+            storedKeys.forEach(key => {
+              if (Object.hasOwn(defaultQuestions, key) &&
+                !deletedQuestionKeys.has(key) &&
+                !assignedQuestions.has(key)) {
+                assignedQuestions.add(key);
+                questionKeys.push(key);
+              }
+            });
+            const normalizedModule = { id, name, questionKeys };
+            modulesById.set(id, normalizedModule);
+            if (!defaultModule) customModules.push(normalizedModule);
+          });
+        }
+
+        const modules = defaultModuleDefinitions
+          .filter(module => !deletedModuleIds.has(module.id))
+          .map(module => {
+            const storedModule = modulesById.get(module.id);
+            return storedModule || { ...module, questionKeys: [] };
+          });
+        modules.splice(Math.min(1, modules.length), 0, ...customModules);
+        Object.keys(defaultQuestions).forEach(key => {
+          if (assignedQuestions.has(key) || deletedQuestionKeys.has(key)) return;
+          const defaultModule = modules.find(module => module.id === defaultModuleIdByQuestion[key]);
+          const fallbackModule = defaultModule || modules[0];
+          fallbackModule?.questionKeys.push(key);
+        });
+
         return {
           enabled: typeof value?.ficha_habilitada === "boolean"
             ? value.ficha_habilitada
@@ -20070,10 +20642,10 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             const text = typeof questions?.[key] === "string" ? questions[key].trim() : "";
             return [key, text || fallback];
           })),
-          visibility: Object.fromEntries([...Object.keys(defaultQuestions), "tecnicaRealizada"].map(key => [
-            key,
-            typeof visibility?.[key] === "boolean" ? visibility[key] : true
-          ])),
+          visibility: normalizedVisibility,
+          modules,
+          deletedModuleIds: [...deletedModuleIds],
+          deletedQuestionKeys: [...deletedQuestionKeys],
           answerTypes: Object.fromEntries(Object.keys(defaultQuestions).map(key => [
             key,
             allowedAnswerTypes.has(answerSettings.answerTypes?.[key])
@@ -20112,6 +20684,310 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       }
 
       let currentSettings = normalizeSettings(null);
+
+      function renderModuleGroups(modules, visibility = currentSettings.visibility) {
+        const fieldsByKey = new Map(questionInputs.map(input => [
+          input.dataset.anamneseQuestion,
+          input.closest(".anamnese-settings-field")
+        ]));
+        fieldsByKey.forEach(field => field?.remove());
+        moduleGroupsContainer.replaceChildren();
+
+        modules.forEach(module => {
+          let fieldset = defaultModuleGroups.get(module.id);
+          let questionGrid;
+          if (fieldset) {
+            questionGrid = fieldset.querySelector(".anamnese-question-grid, .anamnese-settings-technique-grid");
+          } else {
+            fieldset = document.createElement("fieldset");
+            fieldset.className = "anamnese-settings-group";
+            fieldset.dataset.anamneseModule = module.id;
+            const legend = document.createElement("legend");
+            questionGrid = document.createElement("div");
+            questionGrid.className = "anamnese-question-grid";
+            fieldset.append(legend, questionGrid);
+          }
+
+          fieldset.dataset.anamneseModule = module.id;
+          const legend = fieldset.querySelector("legend");
+          let title = legend.querySelector(".anamnese-settings-module-title");
+          if (!title) {
+            const existingTitle = legend.textContent.trim();
+            title = document.createElement("span");
+            title.className = "anamnese-settings-module-title";
+            title.textContent = existingTitle;
+            legend.replaceChildren(title);
+          }
+          title.textContent = module.name;
+
+          let emptyMessage = fieldset.querySelector(".anamnese-settings-module-empty");
+          if (!emptyMessage) {
+            emptyMessage = document.createElement("p");
+            emptyMessage.className = "anamnese-settings-module-empty";
+            emptyMessage.textContent = "Arraste os cards para este módulo.";
+            fieldset.append(emptyMessage);
+          }
+          emptyMessage.hidden = module.questionKeys.length > 0;
+          fieldset.hidden = module.questionKeys.length > 0 &&
+            !getModuleVisibility(module, visibility);
+          module.questionKeys.forEach(key => {
+            const field = fieldsByKey.get(key);
+            if (field) questionGrid.append(field);
+          });
+          moduleGroupsContainer.append(fieldset);
+        });
+      }
+
+      function getModuleVisibility(module, visibility = currentSettings.visibility) {
+        return module.questionKeys.length > 0 &&
+          module.questionKeys.every(key => visibility[key] !== false);
+      }
+
+      function renderQuestionVisibilityButtons() {
+        moduleGroupsContainer.querySelectorAll("[data-anamnese-question-visibility]").forEach(button => {
+          const key = button.dataset.anamneseQuestionVisibility;
+          const visible = currentSettings.visibility[key] !== false;
+          button.setAttribute("aria-pressed", String(!visible));
+          button.setAttribute("aria-label", visible
+            ? `Ocultar pergunta ${getModuleItemTitle(key)} no atendimento`
+            : `Mostrar pergunta ${getModuleItemTitle(key)} no atendimento`);
+          button.title = visible ? "Ocultar pergunta no atendimento" : "Mostrar pergunta no atendimento";
+          button.disabled = !currentSettings.enabled;
+          button.querySelector("i").className = visible ? "fas fa-eye" : "fas fa-eye-slash";
+        });
+      }
+
+      function renderModuleVisibilityButtons(modules = currentSettings.modules) {
+        modulesList.querySelectorAll("[data-anamnese-module-visibility]").forEach(button => {
+          const module = modules.find(item => item.id === button.dataset.anamneseModuleVisibility);
+          if (!module) return;
+          const visible = getModuleVisibility(module);
+          button.setAttribute("aria-pressed", String(!visible));
+          button.setAttribute("aria-label", visible
+            ? `Ocultar módulo ${module.name} nas configurações e na ficha`
+            : `Mostrar módulo ${module.name} nas configurações e na ficha`);
+          button.title = visible
+            ? "Ocultar módulo nas configurações"
+            : "Mostrar módulo nas configurações";
+          button.disabled = module.questionKeys.length === 0 || !currentSettings.enabled;
+          button.querySelector("i").className = visible ? "fas fa-eye" : "fas fa-eye-slash";
+        });
+      }
+
+      function renderModuleManager(settings) {
+        modulesList.replaceChildren();
+        settings.modules.forEach(module => {
+          const row = document.createElement("section");
+          row.className = "anamnese-module-manager-card";
+          row.dataset.anamneseModuleRow = module.id;
+
+          const heading = document.createElement("div");
+          heading.className = "anamnese-module-manager-heading";
+          const title = document.createElement("h3");
+          title.textContent = module.name;
+
+          const actions = document.createElement("div");
+          actions.className = "anamnese-module-manager-actions";
+
+          const visibilityButton = document.createElement("button");
+          visibilityButton.type = "button";
+          visibilityButton.className = "anamnese-settings-visibility";
+          visibilityButton.dataset.anamneseModuleVisibility = module.id;
+          const eyeIcon = document.createElement("i");
+          eyeIcon.setAttribute("aria-hidden", "true");
+          visibilityButton.append(eyeIcon);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "anamnese-module-delete";
+          deleteButton.dataset.anamneseModuleDelete = module.id;
+          deleteButton.disabled = module.questionKeys.length > 0;
+          deleteButton.title = deleteButton.disabled
+            ? "Mova todos os cards antes de excluir este módulo"
+            : "Excluir módulo";
+          deleteButton.setAttribute("aria-label", deleteButton.disabled
+            ? `Mova todos os cards antes de excluir ${module.name}`
+            : `Excluir módulo ${module.name}`);
+          const trashIcon = document.createElement("i");
+          trashIcon.className = "fas fa-trash";
+          trashIcon.setAttribute("aria-hidden", "true");
+          deleteButton.append(trashIcon);
+
+          actions.append(visibilityButton, deleteButton);
+          heading.append(title, actions);
+          row.append(heading);
+          modulesList.append(row);
+        });
+        renderModuleVisibilityButtons(settings.modules);
+      }
+
+      function getModuleItemTitle(key) {
+        return answerTypeControls.find(control => control.key === key)?.itemTitle.textContent ||
+          defaultQuestions[key] ||
+          key;
+      }
+
+      function clearModuleDragState() {
+        if (touchDragState?.timer) window.clearTimeout(touchDragState.timer);
+        touchDragState?.field.classList.remove("is-dragging");
+        moduleGroupsContainer.classList.remove("is-dragging");
+        moduleGroupsContainer.querySelectorAll(".is-dragging, .is-drop-target").forEach(element => {
+          element.classList.remove("is-dragging", "is-drop-target");
+        });
+        touchDragState = null;
+        draggedQuestionKey = null;
+      }
+
+      function highlightModuleDropTarget(target) {
+        moduleGroupsContainer.querySelectorAll(".is-drop-target").forEach(group => {
+          if (group !== target) group.classList.remove("is-drop-target");
+        });
+        target?.classList.add("is-drop-target");
+      }
+
+      function moveQuestionToModule(questionKey, targetModuleId) {
+        const targetModule = currentSettings.modules.find(module => module.id === targetModuleId);
+        const sourceModule = currentSettings.modules.find(module => module.questionKeys.includes(questionKey));
+        if (!targetModule || !sourceModule || sourceModule.id === targetModuleId) return;
+
+        const modules = currentSettings.modules.map(module => ({
+          ...module,
+          questionKeys: module.questionKeys.filter(key => key !== questionKey)
+        }));
+        modules.find(module => module.id === targetModuleId).questionKeys.push(questionKey);
+        currentSettings = { ...currentSettings, modules };
+        renderModuleGroups(currentSettings.modules);
+        if (!modulesModal.classList.contains("hidden")) renderModuleManager(currentSettings);
+        updateEditorState();
+        const title = getModuleItemTitle(questionKey);
+        status.textContent = `${title} movida para ${targetModule.name}. Salve a ficha para aplicar a alteração.`;
+      }
+
+      function scrollPageDuringModuleDrag(clientY) {
+        let container = moduleGroupsContainer.parentElement;
+        while (container && container !== document.body) {
+          const overflowY = getComputedStyle(container).overflowY;
+          if (/(auto|scroll)/.test(overflowY) && container.scrollHeight > container.clientHeight) break;
+          container = container.parentElement;
+        }
+
+        const pageContainer = !container || container === document.body;
+        const bounds = pageContainer
+          ? { top: 0, bottom: window.innerHeight }
+          : container.getBoundingClientRect();
+        const scrollEdge = 40;
+        let amount = 0;
+        if (clientY < bounds.top + scrollEdge) {
+          amount = -Math.ceil((bounds.top + scrollEdge - clientY) / 3);
+        } else if (clientY > bounds.bottom - scrollEdge) {
+          amount = Math.ceil((clientY - (bounds.bottom - scrollEdge)) / 3);
+        }
+        if (!amount) return;
+        if (pageContainer) window.scrollBy(0, amount);
+        else container.scrollTop += amount;
+      }
+
+      moduleGroupsContainer.addEventListener("dragstart", event => {
+        const handle = event.target.closest(".anamnese-settings-drag-handle[draggable='true']");
+        const field = handle?.closest(".anamnese-settings-field");
+        if (!field) return;
+        if (touchDragState) {
+          event.preventDefault();
+          return;
+        }
+        draggedQuestionKey = field.dataset.anamneseField;
+        field.classList.add("is-dragging");
+        moduleGroupsContainer.classList.add("is-dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", draggedQuestionKey);
+        }
+      });
+      moduleGroupsContainer.addEventListener("dragover", event => {
+        const target = event.target.closest(".anamnese-settings-group[data-anamnese-module]");
+        if (!target) return;
+        event.preventDefault();
+        highlightModuleDropTarget(target);
+      });
+      moduleGroupsContainer.addEventListener("drop", event => {
+        const target = event.target.closest(".anamnese-settings-group[data-anamnese-module]");
+        if (!target) return;
+        event.preventDefault();
+        const questionKey = event.dataTransfer?.getData("text/plain") || draggedQuestionKey;
+        const targetModuleId = target.dataset.anamneseModule;
+        clearModuleDragState();
+        if (questionKey) moveQuestionToModule(questionKey, targetModuleId);
+      });
+      moduleGroupsContainer.addEventListener("dragend", clearModuleDragState);
+      moduleGroupsContainer.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch") return;
+        const handle = event.target.closest(".anamnese-settings-drag-handle");
+        const field = handle?.closest(".anamnese-settings-field");
+        if (!field) return;
+        const state = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          field,
+          questionKey: field.dataset.anamneseField,
+          targetModuleId: null,
+          active: false,
+          timer: null
+        };
+        touchDragState = state;
+        state.timer = window.setTimeout(() => {
+          if (touchDragState !== state) return;
+          state.active = true;
+          draggedQuestionKey = state.questionKey;
+          field.classList.add("is-dragging");
+          moduleGroupsContainer.classList.add("is-dragging");
+        }, 280);
+      });
+      document.addEventListener("pointermove", event => {
+        const state = touchDragState;
+        if (!state || event.pointerId !== state.pointerId) return;
+        if (!state.active) {
+          if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > 10) {
+            window.clearTimeout(state.timer);
+            touchDragState = null;
+          }
+          return;
+        }
+
+        event.preventDefault();
+        scrollPageDuringModuleDrag(event.clientY);
+        const hovered = document.elementFromPoint(event.clientX, event.clientY);
+        const target = hovered?.closest(".anamnese-settings-group[data-anamnese-module]");
+        highlightModuleDropTarget(target);
+        state.targetModuleId = target?.dataset.anamneseModule || null;
+      });
+      document.addEventListener("pointerup", event => {
+        const state = touchDragState;
+        if (!state || event.pointerId !== state.pointerId) return;
+        const target = document.elementFromPoint(event.clientX, event.clientY)
+          ?.closest(".anamnese-settings-group[data-anamnese-module]");
+        const targetModuleId = target?.dataset.anamneseModule || state.targetModuleId;
+        const questionKey = state.active ? state.questionKey : null;
+        clearModuleDragState();
+        if (questionKey && targetModuleId) moveQuestionToModule(questionKey, targetModuleId);
+      });
+      document.addEventListener("pointercancel", event => {
+        if (touchDragState?.pointerId === event.pointerId) clearModuleDragState();
+      });
+
+      function openModulesModal() {
+        moduleCreateForm.reset();
+        moduleCreateForm.hidden = true;
+        moduleCreateToggle.setAttribute("aria-expanded", "false");
+        moduleStatus.textContent = "";
+        renderModuleManager(currentSettings);
+        modulesModal.classList.remove("hidden");
+      }
+
+      function closeModulesModal() {
+        modulesModal.classList.add("hidden");
+        modulesButton.focus();
+      }
 
       function findTarget(root, id) {
         return root === document
@@ -20203,15 +21079,16 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       }
 
       function applyFieldVisibility(visibility, root = document, answerTypes = currentSettings.answerTypes) {
+        const techniqueSectionEnabled = techniqueQuestionKeys.some(key => visibility?.[key] !== false);
         Object.entries(visibilityTargets)
           .sort(([firstKey], [secondKey]) =>
             Number(secondKey === "tecnicaRealizada") - Number(firstKey === "tecnicaRealizada"))
           .forEach(([key, id]) => {
             const target = findTarget(root, id);
             if (!target) return;
-            const techniqueSectionEnabled = visibility?.tecnicaRealizada !== false;
-            const enabled = visibility?.[key] !== false &&
-              (!key.startsWith("campo") || techniqueSectionEnabled);
+            const enabled = key === "tecnicaRealizada"
+              ? techniqueSectionEnabled
+              : visibility?.[key] !== false;
             let conditionMet = true;
             if (key === "alergiaQuais" || key === "doencaQuais") {
               const radioName = key === "alergiaQuais" ? "Alergia" : "Doenca";
@@ -20235,20 +21112,6 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         applyQuestionTexts(questions, root);
       };
 
-      function renderVisibilityButtons(visibility) {
-        visibilityButtons.forEach(button => {
-          const visible = visibility[button.dataset.anamneseVisibilityToggle] !== false;
-          button.dataset.visible = String(visible);
-          button.setAttribute("aria-pressed", String(!visible));
-          button.setAttribute("aria-label", visible
-            ? "Ocultar este campo na anamnese"
-            : "Mostrar este campo na anamnese");
-          button.title = visible ? "Ocultar na anamnese" : "Mostrar na anamnese";
-          button.querySelector("i").className = visible ? "fas fa-eye" : "fas fa-eye-slash";
-          button.closest(".anamnese-settings-field").dataset.visible = String(visible);
-        });
-      }
-
       function renderAnswerTypeControls(settings) {
         answerTypeControls.forEach(({ key, answerTypeSelect, answerOptionsInput, fieldContent }) => {
           const type = settings.answerTypes[key];
@@ -20266,21 +21129,17 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         const enabled = enabledInput.checked;
         editor.hidden = !enabled;
         enabledText.textContent = enabled ? "Sim" : "Não";
-        techniqueEnabledInput.disabled = !enabled;
-        techniqueEnabledText.textContent = techniqueEnabledInput.checked ? "Sim" : "Não";
         questionInputs.forEach(input => {
           const fieldControl = answerTypeControls.find(control =>
             control.key === input.dataset.anamneseQuestion
           );
+          const visible = currentSettings.visibility[input.dataset.anamneseQuestion] !== false;
           input.disabled = !enabled;
-          input.required = enabled && Boolean(fieldControl && !fieldControl.fieldContent.hidden);
+          input.required = enabled && visible && Boolean(fieldControl && !fieldControl.fieldContent.hidden);
           input.setCustomValidity("");
         });
-        visibilityButtons.forEach(button => { button.disabled = !enabled; });
         answerTypeControls.forEach(({ key, answerTypeSelect, answerOptionsInput, fieldContent, itemToggle }) => {
-          const visible = visibilityButtons.find(button =>
-            button.dataset.anamneseVisibilityToggle === key
-          )?.dataset.visible !== "false";
+          const visible = currentSettings.visibility[key] !== false;
           answerTypeSelect.disabled = !enabled;
           answerOptionsInput.disabled = !enabled;
           answerOptionsInput.required =
@@ -20292,32 +21151,35 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       function renderSettings(settings) {
         currentSettings = normalizeSettings(settings);
         enabledInput.checked = currentSettings.enabled;
-        techniqueEnabledInput.checked = currentSettings.visibility.tecnicaRealizada;
         questionInputs.forEach(input => {
           input.value = currentSettings.questions[input.dataset.anamneseQuestion];
           updateQuestionItemTitle(input);
         });
-        renderVisibilityButtons(currentSettings.visibility);
+        renderModuleGroups(currentSettings.modules);
         renderAnswerTypeControls(currentSettings);
         updateEditorState();
         applyQuestionTexts(currentSettings.questions);
         applyFieldVisibility(currentSettings.visibility, document, currentSettings.answerTypes);
+        renderQuestionVisibilityButtons();
+        if (!modulesModal.classList.contains("hidden")) renderModuleManager(currentSettings);
       }
 
       function collectSettings() {
+        const visibility = { ...currentSettings.visibility };
+        visibility.tecnicaRealizada = techniqueQuestionKeys.some(key => visibility[key] !== false);
         return {
           enabled: enabledInput.checked,
           questions: Object.fromEntries(questionInputs.map(input => [
             input.dataset.anamneseQuestion,
             input.value.trim()
           ])),
-          visibility: {
-            ...Object.fromEntries(visibilityButtons.map(button => [
-              button.dataset.anamneseVisibilityToggle,
-              button.dataset.visible !== "false"
-            ])),
-            tecnicaRealizada: techniqueEnabledInput.checked
-          },
+          visibility,
+          modules: currentSettings.modules.map(module => ({
+            ...module,
+            questionKeys: [...module.questionKeys]
+          })),
+          deletedModuleIds: [...currentSettings.deletedModuleIds],
+          deletedQuestionKeys: [...currentSettings.deletedQuestionKeys],
           answerTypes: Object.fromEntries(answerTypeControls.map(({ key, answerTypeSelect }) => [
             key,
             answerTypeSelect.value
@@ -20329,35 +21191,210 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         };
       }
 
+      async function saveSettingsToSupabase(settings, userId) {
+        const { error } = await supabaseClient
+          .from(table)
+          .upsert({
+            user_id: userId,
+            ficha_habilitada: settings.enabled,
+            perguntas: {
+              ...settings.questions,
+              __studioSettings: {
+                answerTypes: settings.answerTypes,
+                answerOptions: settings.answerOptions,
+                modules: settings.modules,
+                deletedModuleIds: settings.deletedModuleIds,
+                deletedQuestionKeys: settings.deletedQuestionKeys
+              }
+            },
+            campos_visiveis: settings.visibility,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" });
+        if (error) throw error;
+      }
+
       renderSettings(currentSettings);
+      moduleGroupsContainer.addEventListener("click", event => {
+        const deleteButton = event.target.closest("[data-anamnese-question-delete]");
+        if (deleteButton) {
+          const key = deleteButton.dataset.anamneseQuestionDelete;
+          if (!Object.hasOwn(defaultQuestions, key) ||
+            currentSettings.deletedQuestionKeys.includes(key)) return;
+          const questionTitle = getModuleItemTitle(key);
+          currentSettings = {
+            ...currentSettings,
+            visibility: { ...currentSettings.visibility, [key]: false },
+            modules: currentSettings.modules.map(module => ({
+              ...module,
+              questionKeys: module.questionKeys.filter(questionKey => questionKey !== key)
+            })),
+            deletedQuestionKeys: [...new Set([...currentSettings.deletedQuestionKeys, key])]
+          };
+          renderSettings(currentSettings);
+          status.textContent = `Pergunta ${questionTitle} removida. Salve a configuração para aplicar a alteração.`;
+          return;
+        }
+
+        const visibilityButton = event.target.closest("[data-anamnese-question-visibility]");
+        if (!visibilityButton) return;
+        const key = visibilityButton.dataset.anamneseQuestionVisibility;
+        if (!Object.hasOwn(defaultQuestions, key) ||
+          currentSettings.deletedQuestionKeys.includes(key)) return;
+        const visibility = {
+          ...currentSettings.visibility,
+          [key]: currentSettings.visibility[key] === false
+        };
+        visibility.tecnicaRealizada = techniqueQuestionKeys.some(questionKey =>
+          visibility[questionKey] !== false
+        );
+        currentSettings = { ...currentSettings, visibility };
+        renderQuestionVisibilityButtons();
+        renderAnswerTypeControls(collectSettings());
+        updateEditorState();
+        applyFieldVisibility(currentSettings.visibility, document, currentSettings.answerTypes);
+        if (!modulesModal.classList.contains("hidden")) renderModuleManager(currentSettings);
+        status.textContent = "Visibilidade da pergunta alterada. Salve a configuração para aplicar a alteração.";
+      });
+      modulesButton.addEventListener("click", openModulesModal);
+      modulesModal.querySelectorAll("[data-fechar-modulos-anamnese], #anamneseModulesClose").forEach(button => {
+        button.addEventListener("click", closeModulesModal);
+      });
+      moduleCreateToggle.addEventListener("click", () => {
+        moduleCreateForm.hidden = false;
+        moduleCreateToggle.setAttribute("aria-expanded", "true");
+        moduleStatus.textContent = "";
+        if (!window.matchMedia("(pointer: coarse)").matches) moduleNameInput.focus();
+      });
+      async function persistModuleSettings(nextSettings, successMessage, resetCreateForm = false) {
+        const userId = currentUserId;
+        if (!userId) {
+          moduleStatus.textContent = "Entre em uma conta ativa para salvar as alterações.";
+          return;
+        }
+
+        moduleCreateSubmit.disabled = true;
+        moduleStatus.textContent = "Salvando...";
+        try {
+          await saveSettingsToSupabase(nextSettings, userId);
+          if (currentUserId !== userId) return;
+          const localCacheSaved = cacheSettings(nextSettings, userId);
+          if (resetCreateForm) {
+            moduleCreateForm.reset();
+            moduleCreateForm.hidden = true;
+            moduleCreateToggle.setAttribute("aria-expanded", "false");
+          }
+          renderSettings(nextSettings);
+          window.dispatchEvent(new CustomEvent("studio-anamnese-settings-atualizado", {
+            detail: window.getStudioAnamneseSettings()
+          }));
+          const saveWarning = localCacheSaved
+            ? ""
+            : " A alteração foi salva no Supabase, mas a cópia local não pôde ser atualizada.";
+          moduleStatus.textContent = `${successMessage}${saveWarning}`;
+          status.textContent = `${successMessage}${saveWarning}`;
+        } catch (error) {
+          if (currentUserId !== userId) return;
+          console.error("Could not save anamnesis module settings.", error);
+          moduleStatus.textContent = `Não foi possível salvar as alterações: ${error.message}`;
+        } finally {
+          moduleCreateSubmit.disabled = false;
+        }
+      }
+      moduleCreateSubmit.addEventListener("click", () => {
+        if (!moduleCreateForm.hidden) {
+          moduleCreateForm.requestSubmit();
+          return;
+        }
+        void persistModuleSettings(
+          normalizeSettings(collectSettings()),
+          "Configuração dos módulos salva."
+        );
+      });
+      moduleCreateForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const name = moduleNameInput.value.trim();
+        if (!name) {
+          moduleStatus.textContent = "Informe o nome do módulo.";
+          moduleNameInput.focus();
+          return;
+        }
+        if (currentSettings.modules.some(module => module.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+          moduleStatus.textContent = "Já existe um módulo com esse nome.";
+          moduleNameInput.focus();
+          return;
+        }
+        const module = {
+          id: `module-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          name,
+          questionKeys: []
+        };
+        const modules = currentSettings.modules.map(existing => ({
+          ...existing,
+          questionKeys: [...existing.questionKeys]
+        }));
+        const techniqueIndex = modules.findIndex(existing => existing.id === "tecnica-realizada");
+        modules.splice(techniqueIndex < 0 ? modules.length : techniqueIndex, 0, module);
+        const nextSettings = normalizeSettings({
+          ...collectSettings(),
+          modules
+        });
+        await persistModuleSettings(nextSettings, `Módulo ${name} salvo.`, true);
+      });
+      modulesList.addEventListener("click", event => {
+        const deleteButton = event.target.closest("[data-anamnese-module-delete]");
+        if (deleteButton) {
+          const module = currentSettings.modules.find(item => item.id === deleteButton.dataset.anamneseModuleDelete);
+          if (!module) return;
+          if (module.questionKeys.length > 0) {
+            moduleStatus.textContent = `Mova todos os cards de ${module.name} antes de excluí-lo.`;
+            return;
+          }
+          const isDefaultModule = defaultModuleGroups.has(module.id);
+          currentSettings = {
+            ...currentSettings,
+            modules: currentSettings.modules.filter(item => item.id !== module.id),
+            deletedModuleIds: isDefaultModule
+              ? [...new Set([...currentSettings.deletedModuleIds, module.id])]
+              : currentSettings.deletedModuleIds
+          };
+          renderModuleGroups(currentSettings.modules);
+          renderModuleManager(currentSettings);
+          updateEditorState();
+          moduleStatus.textContent = `Módulo ${module.name} excluído. Salve a ficha para aplicar as alterações.`;
+          status.textContent = "Módulos atualizados. Salve a ficha para aplicar as alterações.";
+          return;
+        }
+
+        const visibilityButton = event.target.closest("[data-anamnese-module-visibility]");
+        if (!visibilityButton) return;
+        const module = currentSettings.modules.find(item => item.id === visibilityButton.dataset.anamneseModuleVisibility);
+        if (!module?.questionKeys.length) return;
+        const show = !getModuleVisibility(module);
+        const visibility = { ...currentSettings.visibility };
+        module.questionKeys.forEach(key => { visibility[key] = show; });
+        visibility.tecnicaRealizada = techniqueQuestionKeys.some(key => visibility[key] !== false);
+        currentSettings = { ...currentSettings, visibility };
+        renderModuleGroups(currentSettings.modules, currentSettings.visibility);
+        renderModuleManager(currentSettings);
+        renderAnswerTypeControls(collectSettings());
+        updateEditorState();
+        applyFieldVisibility(currentSettings.visibility, document, currentSettings.answerTypes);
+        status.textContent = "Visibilidade dos módulos alterada. Salve a ficha para aplicar as alterações.";
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modulesModal.classList.contains("hidden")) {
+          closeModulesModal();
+        }
+      });
       enabledInput.addEventListener("change", () => {
         updateEditorState();
-        status.textContent = "";
-      });
-      techniqueEnabledInput.addEventListener("change", () => {
-        techniqueEnabledText.textContent = techniqueEnabledInput.checked ? "Sim" : "Não";
+        if (!modulesModal.classList.contains("hidden")) renderModuleManager(currentSettings);
         status.textContent = "";
       });
       questionInputs.forEach(input => {
         input.addEventListener("input", () => {
           input.setCustomValidity("");
           updateQuestionItemTitle(input);
-          status.textContent = "";
-        });
-      });
-      visibilityButtons.forEach(button => {
-        button.addEventListener("click", () => {
-          const visibility = Object.fromEntries(visibilityButtons.map(item => [
-            item.dataset.anamneseVisibilityToggle,
-            item.dataset.visible !== "false"
-          ]));
-          const key = button.dataset.anamneseVisibilityToggle;
-          visibility[key] = !visibility[key];
-          renderVisibilityButtons(visibility);
-          renderAnswerTypeControls({
-            ...collectSettings(),
-            visibility
-          });
           status.textContent = "";
         });
       });
@@ -20490,6 +21527,12 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         enabled: currentSettings.enabled,
         questions: { ...currentSettings.questions },
         visibility: { ...currentSettings.visibility },
+        modules: currentSettings.modules.map(module => ({
+          ...module,
+          questionKeys: [...module.questionKeys]
+        })),
+        deletedModuleIds: [...currentSettings.deletedModuleIds],
+        deletedQuestionKeys: [...currentSettings.deletedQuestionKeys],
         answerTypes: { ...currentSettings.answerTypes },
         answerOptions: Object.fromEntries(Object.entries(currentSettings.answerOptions).map(([key, options]) => [
           key,
@@ -20503,7 +21546,9 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         answerTypeControls.forEach(({ answerOptionsInput }) => answerOptionsInput.setCustomValidity(""));
 
         const emptyQuestion = enabledInput.checked
-          ? questionInputs.find(input => !input.value.trim())
+          ? questionInputs.find(input =>
+            currentSettings.visibility[input.dataset.anamneseQuestion] !== false && !input.value.trim()
+          )
           : null;
         if (emptyQuestion) {
           const fieldControl = answerTypeControls.find(control =>
@@ -20520,9 +21565,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
         const missingAnswerOptions = enabledInput.checked
           ? answerTypeControls.find(({ key, answerTypeSelect, answerOptionsInput }) => {
-            const visible = visibilityButtons.find(button =>
-              button.dataset.anamneseVisibilityToggle === key
-            )?.dataset.visible !== "false";
+            const visible = currentSettings.visibility[key] !== false;
             return answerTypeSelect.value === "opcoes" &&
               visible &&
               !answerOptionsInput.value.split(",").some(option => option.trim());
@@ -20551,22 +21594,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           detail: window.getStudioAnamneseSettings()
         }));
         try {
-          const { error } = await supabaseClient
-            .from(table)
-            .upsert({
-              user_id: userId,
-              ficha_habilitada: nextSettings.enabled,
-              perguntas: {
-                ...nextSettings.questions,
-                __studioSettings: {
-                  answerTypes: nextSettings.answerTypes,
-                  answerOptions: nextSettings.answerOptions
-                }
-              },
-              campos_visiveis: nextSettings.visibility,
-              updated_at: new Date().toISOString()
-            }, { onConflict: "user_id" });
-          if (error) throw error;
+          await saveSettingsToSupabase(nextSettings, userId);
           if (currentUserId !== userId) return;
 
           status.textContent = localCacheSaved
