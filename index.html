@@ -18369,6 +18369,14 @@ body[data-palette-dark="true"] #homePage #resumoFinanceiro .eyebrow i {
   -webkit-text-fill-color: #ffffff !important;
 }
 
+body[data-palette-dark="true"] #clientPodium .client-podium-place[data-place="2"] .client-podium-rank,
+body[data-palette-dark="true"] #clientPodium .client-podium-place[data-place="3"] .client-podium-rank {
+  border-color: #e8dfc7 !important;
+  background: #ffffff !important;
+  color: #8a641c !important;
+  -webkit-text-fill-color: #8a641c !important;
+}
+
 body[data-palette-dark="true"] #planejamentoPage .page-heading-title,
 body[data-palette-dark="true"] #planejamentoPage .planning-timeline-heading h3,
 body[data-palette-dark="true"] #planejamentoPage .planning-timeline-heading h3 span,
@@ -18484,6 +18492,77 @@ body[data-palette-dark="true"] #tarefasPage .task-priority:not([data-priority="u
 body[data-palette-dark="true"] #tarefasPage .task-priority[data-priority="essential"] {
   background: #4a3820 !important;
   color: #ffd28a !important;
+}
+
+body[data-palette-dark="true"] {
+  --dark-switch-active: #08a45b;
+}
+
+body[data-palette-dark="true"] input[type="checkbox"][role="switch"]:checked + [class*="switch-track"],
+body[data-palette-dark="true"] #formAnamnese .anamnese-switch[aria-checked="true"],
+body[data-palette-dark="true"] #tarefasPage .task-toggle[aria-pressed="true"],
+body[data-palette-dark="true"] #taskEditorDialog .task-switch.is-on,
+body[data-palette-dark="true"] #taskEditorDialog .task-switch-field input:checked + .task-switch,
+body[data-palette-dark="true"] .planning-return-done-toggle input:checked + .planning-return-switch,
+body[data-palette-dark="true"] .planning-classification-option input:checked + .planning-return-switch,
+body[data-palette-dark="true"] #planningContactModal .planning-return-done-toggle input:checked + .planning-return-switch,
+body[data-palette-dark="true"] #planningContactModal .planning-classification-option input:checked + .planning-return-switch,
+body[data-palette-dark="true"] .agenda-block-switch input:checked + .agenda-block-switch-track,
+body[data-palette-dark="true"] .agendamento-block-switch input:checked + .agendamento-block-switch-track,
+body[data-palette-dark="true"] .agendamento-presenca-switch input:checked + .agendamento-block-switch-track,
+body[data-palette-dark="true"] .agendamento-permuta-flag input:checked + .agendamento-permuta-switch-track,
+body[data-palette-dark="true"] #modalAgendamentoContent .agendamento-permuta-flag input:checked + .agendamento-permuta-switch-track {
+  border-color: var(--dark-switch-active) !important;
+  background: var(--dark-switch-active) !important;
+}
+
+body[data-palette-dark="true"] .cliente-status-switch-track::after,
+body[data-palette-dark="true"] #formAnamnese .anamnese-switch-thumb,
+body[data-palette-dark="true"] .anamnese-settings-switch-thumb,
+body[data-palette-dark="true"] .dashboard-service-switch-thumb,
+body[data-palette-dark="true"] #tarefasPage .task-toggle::after,
+body[data-palette-dark="true"] #taskEditorDialog .task-switch::after,
+body[data-palette-dark="true"] .planning-return-switch::before,
+body[data-palette-dark="true"] .agenda-block-switch-track::after,
+body[data-palette-dark="true"] .agendamento-block-switch-track::after,
+body[data-palette-dark="true"] .agendamento-permuta-switch-track::after {
+  background: #ffffff !important;
+}
+
+.app-footer {
+  box-sizing: border-box;
+  margin-top: 2rem;
+  padding: 1rem 0 calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body.flex.h-screen {
+    position: static;
+    inset: auto;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  body.flex.h-screen > main {
+    height: auto;
+    min-height: 100dvh !important;
+    max-height: none;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
 }
 
 </style>
@@ -33906,5 +33985,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTasks();
 })();
 </script>
+<footer class="app-footer">Copyright ADM Studio - 2027. Todos os direitos reservados.</footer>
 </body>
 </html>
