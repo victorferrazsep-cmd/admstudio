@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<link id="appFavicon" rel="icon" type="image/svg+xml" href="Assets/adm-studio-icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="Assets/adm-studio-icon.svg">
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="Assets/logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="Assets/logo.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ADM Studio</title>
 <meta name="theme-color" content="#1e1e1e">
@@ -4207,10 +4207,9 @@ button:active:not(:disabled) {
   padding: 1.25rem 2.5rem 0.75rem;
   background-image:
     linear-gradient(to bottom, #1e1e1e 0%, rgba(30, 30, 30, 0.08) 18%, rgba(30, 30, 30, 0.04) 56%, #1e1e1e 100%),
-    linear-gradient(to right, #1e1e1e 0%, rgba(30, 30, 30, 0.72) 42%, rgba(30, 30, 30, 0.08) 100%),
-    url("Assets/header-folhas.png");
-  background-size: 100% 100%, 100% 100%, auto 36rem;
-  background-position: center, center, calc(100% + 1%) 55%;
+    linear-gradient(to right, #1e1e1e 0%, rgba(30, 30, 30, 0.72) 42%, rgba(30, 30, 30, 0.08) 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-position: center, center;
   background-repeat: no-repeat;
 }
 
@@ -4968,11 +4967,10 @@ button:active:not(:disabled) {
   right: -2.5rem;
   background-image:
     linear-gradient(to bottom, #1e1e1e 0%, rgba(30, 30, 30, 0.28) 18%, rgba(30, 30, 30, 0.24) 56%, #1e1e1e 100%),
-    linear-gradient(to right, #1e1e1e 0%, rgba(30, 30, 30, 0.82) 42%, rgba(30, 30, 30, 0.42) 100%),
-    url("Assets/header-folhas.png");
+    linear-gradient(to right, #1e1e1e 0%, rgba(30, 30, 30, 0.82) 42%, rgba(30, 30, 30, 0.42) 100%);
   background-repeat: no-repeat;
-  background-position: center, center, right 55%;
-  background-size: 100% 100%, 100% 100%, cover;
+  background-position: center, center;
+  background-size: 100% 100%, 100% 100%;
   content: "";
   pointer-events: none;
 }
@@ -7892,34 +7890,50 @@ button:active:not(:disabled) {
 }
 
 #formAnamnese .anamnese-assessment-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 #formAnamnese .anamnese-assessment-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-width: 0;
-  min-height: 5.25rem;
-  flex-direction: column;
+  min-height: 3.75rem;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.6rem 0.5rem;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
   border: 1px solid rgba(244, 191, 174, 0.14);
   border-radius: 0.75rem;
   background: rgba(48, 48, 48, 0.62);
-  text-align: center;
+  text-align: left;
 }
 
 #formAnamnese .anamnese-assessment-card > span {
+  min-width: 0;
   color: #e8e4e3;
   font-size: 0.75rem;
   line-height: 1.35;
 }
 
+#formAnamnese .anamnese-assessment-card[data-anamnese-answer-type="resposta-aberta"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#formAnamnese .anamnese-assessment-card[data-anamnese-answer-type="opcoes"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#formAnamnese .anamnese-assessment-card[data-anamnese-answer-type="resposta-aberta"] > input,
+#formAnamnese .anamnese-assessment-card[data-anamnese-answer-type="resposta-aberta"] > textarea,
+#formAnamnese .anamnese-assessment-card[data-anamnese-answer-type="opcoes"] > select {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
 #formAnamnese .anamnese-assessment-control {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   min-height: 2rem;
 }
 
@@ -8055,7 +8069,7 @@ button:active:not(:disabled) {
 }
 
 #formAnamnese .anamnese-technique-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 #formAnamnese .anamnese-technique-summary {
@@ -8102,10 +8116,10 @@ button:active:not(:disabled) {
 
 @media (max-width: 640px) {
   #formAnamnese .anamnese-assessment-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
   #formAnamnese .anamnese-technique-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -17951,7 +17965,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
   <div class="studio-login-card">
     <div class="studio-login-brand">
       <div class="studio-login-logo-placeholder">
-        <img id="studioLoginLogoFallback" src="./Assets/adm-studio-icon.svg" alt="Logo do ADM Studio">
+        <img id="studioLoginLogoFallback" src="./Assets/logo.svg" alt="Logo do ADM Studio">
       </div>
       <span class="studio-login-product-name">ADM Studio</span>
     </div>
@@ -18069,7 +18083,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           <path class="bell-pink-outline" d="M10 21h4" fill="none" />
         </svg>
       </button>
-      <img id="studioAppLogo" src="Assets/logo.png" alt="Logo Studio Sa Lopes" onerror="this.onerror=null;">
+      <img id="studioAppLogo" src="Assets/logo.svg" alt="Logo Studio Sa Lopes" onerror="this.onerror=null;">
       <div id="studioHomeGreeting" class="home-brand-greeting hidden" aria-live="polite">
         <h1 id="studioHomeGreetingTitle"></h1>
         <p>Seu talento merece uma boa gestão.</p>
@@ -19790,9 +19804,9 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         "image/svg+xml"
       ]);
       const defaultAppName = "Studio Sa Lopes ✨";
-      const defaultFavicon = "Assets/logo.png";
+      const defaultFavicon = "Assets/logo.svg";
       const productAppName = "ADM Studio";
-      const productFavicon = "Assets/adm-studio-icon.svg";
+      const productFavicon = "Assets/logo.svg";
       const themes = {
         original: {
           fundo: "#f5f7f9", rose: "#08a45b", texto: "#17243a",
@@ -20160,7 +20174,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         if (visualFallback) visualFallback.hidden = Boolean(logo);
         if (appLogo) {
           appLogo.alt = `Logo ${settingsUserId ? appName || defaultAppName : productAppName}`;
-          const source = logo || "Assets/logo.png";
+          const source = logo || "Assets/logo.svg";
           const requestId = ++appLogoRenderRequest;
           if (appLogo.getAttribute("src") === source && appLogo.complete && appLogo.naturalWidth > 0) {
             appLogo.style.visibility = "";
@@ -20173,8 +20187,8 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           appLogo.onerror = () => {
             if (requestId !== appLogoRenderRequest) return;
             console.error("Could not load the selected application logo.");
-            if (source !== "Assets/logo.png") {
-              appLogo.src = "Assets/logo.png";
+            if (source !== "Assets/logo.svg") {
+              appLogo.src = "Assets/logo.svg";
             } else {
               appLogo.style.visibility = "";
             }
@@ -21207,39 +21221,43 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             ? answerTypes[key]
             : defaultAnswerTypes[key];
           const options = answerOptions?.[key] || defaultAnswerOptions[key];
-          const useDefaultMarkup = type === defaultAnswerTypes[key] &&
-            (type !== "opcoes" || JSON.stringify(options) === JSON.stringify(defaultAnswerOptions[key]));
-          if (useDefaultMarkup) {
-            target.innerHTML = defaultAnswerMarkup[key];
-            return;
-          }
 
           const template = document.createElement("div");
           template.innerHTML = defaultAnswerMarkup[key];
           const sourceControl = template.querySelector("input[name], textarea[name], select[name]");
           const name = sourceControl?.name || key;
           const id = sourceControl?.id || label.getAttribute("for") || `anamneseResposta${key}`;
+          target.dataset.anamneseAnswerType = type;
           target.replaceChildren(label);
 
           if (type === "sim-nao") {
-            const group = document.createElement("div");
-            group.className = "anamnese-choice-group";
-            group.setAttribute("role", "radiogroup");
-            group.setAttribute("aria-labelledby", label.id);
+            const control = document.createElement("div");
+            control.className = "anamnese-assessment-control";
+            const radioGroup = document.createElement("div");
+            radioGroup.hidden = true;
             ["Sim", "Não"].forEach(value => {
-              const option = document.createElement("label");
-              option.className = "anamnese-choice-option";
               const radio = document.createElement("input");
               radio.type = "radio";
               radio.name = name;
               radio.value = value;
               radio.checked = value === "Não";
-              const text = document.createElement("span");
-              text.textContent = value;
-              option.append(radio, text);
-              group.append(option);
+              radioGroup.append(radio);
             });
-            target.append(group);
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "anamnese-switch";
+            toggle.setAttribute("role", "switch");
+            toggle.setAttribute("aria-checked", "false");
+            toggle.setAttribute("aria-labelledby", label.id);
+            toggle.dataset.anamneseToggle = name;
+            const track = document.createElement("span");
+            track.className = "anamnese-switch-track";
+            const thumb = document.createElement("span");
+            thumb.className = "anamnese-switch-thumb";
+            track.append(thumb);
+            toggle.append(track);
+            control.append(radioGroup, toggle);
+            target.append(control);
             return;
           }
 
