@@ -1351,13 +1351,19 @@
     gap: 0.5rem;
   }
 
+  .home-carousel-upload-preview-wrap {
+    position: relative;
+    width: min(100%, 7rem);
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+
   .home-carousel-upload-preview {
     position: relative;
     display: grid;
-    width: min(100%, 7rem);
-    aspect-ratio: 1;
+    width: 100%;
+    height: 100%;
     place-items: center;
-    justify-self: center;
     overflow: hidden;
     border: 1px dashed rgba(148, 163, 184, 0.5);
     border-radius: 0.75rem;
@@ -1408,24 +1414,106 @@
   }
 
   .home-carousel-upload-remove {
-    width: 100%;
-    padding: 0.45rem 0.6rem;
+    position: absolute;
+    top: -0.625rem;
+    right: -0.375rem;
+    z-index: 2;
+    display: grid;
+    box-sizing: border-box;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    place-items: center;
+    border-radius: 50%;
     border: 0;
-    border-radius: 0.5rem;
-    background: #4b5563;
+    background: transparent;
     color: #ffffff;
-    font-size: 0.78rem;
-    font-weight: 600;
     cursor: pointer;
   }
 
-  .home-carousel-upload-remove:hover:not(:disabled) {
-    background: #374151;
+  .home-carousel-upload-remove-icon {
+    display: grid;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    background: rgba(31, 41, 55, 0.9);
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+  }
+
+  .home-carousel-upload-remove:hover:not(:disabled) .home-carousel-upload-remove-icon {
+    background: rgba(17, 24, 39, 0.98);
+  }
+
+  .home-carousel-upload-remove:focus-visible {
+    outline: none;
+  }
+
+  .home-carousel-upload-remove:focus-visible .home-carousel-upload-remove-icon {
+    outline: 2px solid var(--rose);
+    outline-offset: 2px;
   }
 
   .home-carousel-upload-remove:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+  }
+
+  .home-carousel-crop-dialog {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  .home-carousel-crop-control {
+    position: relative;
+    width: min(70vw, 18rem, 26.8vh);
+    aspect-ratio: 800 / 1340;
+  }
+
+  .home-carousel-crop-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 2px solid #ffffff;
+    border-radius: 0.75rem;
+    background: #e5e7eb;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .home-carousel-crop-stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .home-carousel-crop-stage img {
+    position: absolute;
+    max-width: none;
+    transform-origin: center;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .home-carousel-crop-dialog .cliente-foto-zoom {
+    width: min(100%, 20rem);
+  }
+
+  .home-carousel-crop-dialog .cliente-foto-status {
+    min-height: 1.25rem;
+    margin: 0;
+    color: #647184;
+    font-size: 0.82rem;
+    text-align: center;
   }
 
   .home-carousel-upload-status {
@@ -1458,7 +1546,8 @@
   }
 
   #homeCarouselCard[hidden],
-  .home-carousel-upload-preview img[hidden] {
+  .home-carousel-upload-preview img[hidden],
+  .home-carousel-upload-remove[hidden] {
     display: none !important;
   }
 
@@ -1475,7 +1564,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .home-carousel-upload-preview {
+    .home-carousel-upload-preview-wrap {
       width: 100%;
     }
   }
@@ -19450,52 +19539,64 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         </div>
         <div class="home-carousel-upload-grid">
           <div class="home-carousel-upload-slot" data-home-carousel-slot="1">
-            <label class="home-carousel-upload-preview" for="homeCarouselUpload1">
-              <img data-home-carousel-preview alt="Prévia da imagem 1 do carrossel" hidden>
-              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
-                <i class="fas fa-plus" aria-hidden="true"></i>
-                <span>Imagem 1</span>
-              </span>
-              <input id="homeCarouselUpload1" class="home-carousel-upload-input" data-home-carousel-upload type="file"
-                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 1 do carrossel" disabled>
-            </label>
-            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+            <div class="home-carousel-upload-preview-wrap">
+              <label class="home-carousel-upload-preview" for="homeCarouselUpload1">
+                <img data-home-carousel-preview alt="Prévia da imagem 1 do carrossel" hidden>
+                <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                  <i class="fas fa-plus" aria-hidden="true"></i>
+                  <span>Imagem 1</span>
+                </span>
+                <input id="homeCarouselUpload1" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                  accept="image/png,image/jpeg,image/webp" aria-label="Imagem 1 do carrossel" disabled>
+              </label>
+              <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove
+                aria-label="Remover imagem 1 do carrossel" hidden disabled><span class="home-carousel-upload-remove-icon" aria-hidden="true">&times;</span></button>
+            </div>
           </div>
           <div class="home-carousel-upload-slot" data-home-carousel-slot="2">
-            <label class="home-carousel-upload-preview" for="homeCarouselUpload2">
-              <img data-home-carousel-preview alt="Prévia da imagem 2 do carrossel" hidden>
-              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
-                <i class="fas fa-plus" aria-hidden="true"></i>
-                <span>Imagem 2</span>
-              </span>
-              <input id="homeCarouselUpload2" class="home-carousel-upload-input" data-home-carousel-upload type="file"
-                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 2 do carrossel" disabled>
-            </label>
-            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+            <div class="home-carousel-upload-preview-wrap">
+              <label class="home-carousel-upload-preview" for="homeCarouselUpload2">
+                <img data-home-carousel-preview alt="Prévia da imagem 2 do carrossel" hidden>
+                <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                  <i class="fas fa-plus" aria-hidden="true"></i>
+                  <span>Imagem 2</span>
+                </span>
+                <input id="homeCarouselUpload2" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                  accept="image/png,image/jpeg,image/webp" aria-label="Imagem 2 do carrossel" disabled>
+              </label>
+              <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove
+                aria-label="Remover imagem 2 do carrossel" hidden disabled><span class="home-carousel-upload-remove-icon" aria-hidden="true">&times;</span></button>
+            </div>
           </div>
           <div class="home-carousel-upload-slot" data-home-carousel-slot="3">
-            <label class="home-carousel-upload-preview" for="homeCarouselUpload3">
-              <img data-home-carousel-preview alt="Prévia da imagem 3 do carrossel" hidden>
-              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
-                <i class="fas fa-plus" aria-hidden="true"></i>
-                <span>Imagem 3</span>
-              </span>
-              <input id="homeCarouselUpload3" class="home-carousel-upload-input" data-home-carousel-upload type="file"
-                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 3 do carrossel" disabled>
-            </label>
-            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+            <div class="home-carousel-upload-preview-wrap">
+              <label class="home-carousel-upload-preview" for="homeCarouselUpload3">
+                <img data-home-carousel-preview alt="Prévia da imagem 3 do carrossel" hidden>
+                <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                  <i class="fas fa-plus" aria-hidden="true"></i>
+                  <span>Imagem 3</span>
+                </span>
+                <input id="homeCarouselUpload3" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                  accept="image/png,image/jpeg,image/webp" aria-label="Imagem 3 do carrossel" disabled>
+              </label>
+              <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove
+                aria-label="Remover imagem 3 do carrossel" hidden disabled><span class="home-carousel-upload-remove-icon" aria-hidden="true">&times;</span></button>
+            </div>
           </div>
           <div class="home-carousel-upload-slot" data-home-carousel-slot="4">
-            <label class="home-carousel-upload-preview" for="homeCarouselUpload4">
-              <img data-home-carousel-preview alt="Prévia da imagem 4 do carrossel" hidden>
-              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
-                <i class="fas fa-plus" aria-hidden="true"></i>
-                <span>Imagem 4</span>
-              </span>
-              <input id="homeCarouselUpload4" class="home-carousel-upload-input" data-home-carousel-upload type="file"
-                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 4 do carrossel" disabled>
-            </label>
-            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+            <div class="home-carousel-upload-preview-wrap">
+              <label class="home-carousel-upload-preview" for="homeCarouselUpload4">
+                <img data-home-carousel-preview alt="Prévia da imagem 4 do carrossel" hidden>
+                <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                  <i class="fas fa-plus" aria-hidden="true"></i>
+                  <span>Imagem 4</span>
+                </span>
+                <input id="homeCarouselUpload4" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                  accept="image/png,image/jpeg,image/webp" aria-label="Imagem 4 do carrossel" disabled>
+              </label>
+              <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove
+                aria-label="Remover imagem 4 do carrossel" hidden disabled><span class="home-carousel-upload-remove-icon" aria-hidden="true">&times;</span></button>
+            </div>
           </div>
         </div>
         <div class="home-carousel-upload-actions">
@@ -19503,6 +19604,28 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           <button id="homeCarouselSaveButton" type="button" class="btn-primary rounded-md font-semibold" disabled>Salvar Carrossel</button>
         </div>
       </section>
+      <dialog id="homeCarouselCropDialog" class="cliente-foto-dialog home-carousel-crop-dialog"
+        aria-labelledby="homeCarouselCropTitle">
+        <div class="cliente-foto-editor">
+          <h2 id="homeCarouselCropTitle">Ajustar imagem</h2>
+          <p>Ajuste o enquadramento vertical usado na Home (800 × 1340). Arraste para posicionar e use o controle de zoom.</p>
+          <div class="home-carousel-crop-control">
+            <div id="homeCarouselCropStage" class="home-carousel-crop-stage"
+              aria-label="Área quadrada de ajuste da imagem">
+              <img id="homeCarouselCropImage" alt="Prévia do ajuste da imagem" draggable="false">
+            </div>
+          </div>
+          <label class="cliente-foto-zoom" for="homeCarouselCropZoom">
+            Zoom
+            <input id="homeCarouselCropZoom" type="range" min="1" max="4" step="0.01" value="1">
+          </label>
+          <p id="homeCarouselCropStatus" class="cliente-foto-status" role="status" aria-live="polite"></p>
+          <div class="site-dialog-actions cliente-foto-actions">
+            <button id="homeCarouselCropCancel" class="site-dialog-button site-dialog-button-cancel" type="button">Cancelar</button>
+            <button id="homeCarouselCropApply" class="site-dialog-button site-dialog-button-confirm" type="button">Aplicar ajuste</button>
+          </div>
+        </div>
+      </dialog>
       <section class="card rounded-xl shadow p-5 mb-5 anamnese-settings-card" aria-labelledby="anamneseSettingsTitle">
         <form id="anamneseSettingsForm" class="anamnese-settings-form">
           <div class="catalogo-agendamento-heading anamnese-settings-heading">
@@ -26884,6 +27007,14 @@ function configurarCarrosselHome() {
   const gradeCarrossel = carrossel.closest(".home-feature-grid");
   const statusUploads = document.getElementById("homeCarouselUploadStatus");
   const botaoSalvarCarrossel = document.getElementById("homeCarouselSaveButton");
+  const dialogoAjusteCarrossel = document.getElementById("homeCarouselCropDialog");
+  const imagemAjusteCarrossel = document.getElementById("homeCarouselCropImage");
+  const areaAjusteCarrossel = document.getElementById("homeCarouselCropStage");
+  const zoomAjusteCarrossel = document.getElementById("homeCarouselCropZoom");
+  const tituloAjusteCarrossel = document.getElementById("homeCarouselCropTitle");
+  const statusAjusteCarrossel = document.getElementById("homeCarouselCropStatus");
+  const botaoCancelarAjusteCarrossel = document.getElementById("homeCarouselCropCancel");
+  const botaoAplicarAjusteCarrossel = document.getElementById("homeCarouselCropApply");
   const uploadInputs = [...document.querySelectorAll("[data-home-carousel-upload]")];
   const botoesRemover = [...document.querySelectorAll("[data-home-carousel-remove]")];
   const bucketCarrossel = "studio-home-carousel";
@@ -26895,6 +27026,11 @@ function configurarCarrosselHome() {
   let slidesSalvos = [];
   const rascunhosCarrossel = new Map();
   const vagasParaRemover = new Set();
+  let arquivoAjusteCarrossel = null;
+  let urlAjusteCarrossel = "";
+  let vagaAjusteCarrossel = null;
+  let usuarioAjusteCarrossel = null;
+  let estadoAjusteCarrossel = null;
   let imagensCarregadas = false;
   let carregandoImagensCarrossel = false;
   let indiceAtual = 0;
@@ -27151,6 +27287,214 @@ function configurarCarrosselHome() {
       || (!rascunhosCarrossel.size && !vagasParaRemover.size);
   }
 
+  function limparEditorAjusteCarrossel() {
+    if (urlAjusteCarrossel) URL.revokeObjectURL(urlAjusteCarrossel);
+    urlAjusteCarrossel = "";
+    arquivoAjusteCarrossel = null;
+    vagaAjusteCarrossel = null;
+    usuarioAjusteCarrossel = null;
+    estadoAjusteCarrossel = null;
+    imagemAjusteCarrossel.onload = null;
+    imagemAjusteCarrossel.onerror = null;
+    imagemAjusteCarrossel.removeAttribute("src");
+    imagemAjusteCarrossel.removeAttribute("style");
+    areaAjusteCarrossel.classList.remove("is-dragging");
+    zoomAjusteCarrossel.value = "1";
+    statusAjusteCarrossel.textContent = "";
+    botaoAplicarAjusteCarrossel.disabled = false;
+    botaoAplicarAjusteCarrossel.textContent = "Aplicar ajuste";
+    botaoCancelarAjusteCarrossel.disabled = false;
+  }
+
+  function atualizarAjusteCarrossel() {
+    if (!estadoAjusteCarrossel || !imagemAjusteCarrossel.naturalWidth) return;
+    const larguraArea = areaAjusteCarrossel.clientWidth;
+    const alturaArea = areaAjusteCarrossel.clientHeight;
+    const escalaBase = Math.max(
+      larguraArea / imagemAjusteCarrossel.naturalWidth,
+      alturaArea / imagemAjusteCarrossel.naturalHeight
+    );
+    const escala = escalaBase * estadoAjusteCarrossel.zoom;
+    const largura = imagemAjusteCarrossel.naturalWidth * escala;
+    const altura = imagemAjusteCarrossel.naturalHeight * escala;
+    const limiteX = Math.max(0, (largura - larguraArea) / 2);
+    const limiteY = Math.max(0, (altura - alturaArea) / 2);
+    estadoAjusteCarrossel.offsetX = Math.max(-limiteX, Math.min(limiteX, estadoAjusteCarrossel.offsetX));
+    estadoAjusteCarrossel.offsetY = Math.max(-limiteY, Math.min(limiteY, estadoAjusteCarrossel.offsetY));
+    estadoAjusteCarrossel.escala = escala;
+    estadoAjusteCarrossel.largura = largura;
+    estadoAjusteCarrossel.altura = altura;
+    imagemAjusteCarrossel.style.width = `${largura}px`;
+    imagemAjusteCarrossel.style.height = `${altura}px`;
+    imagemAjusteCarrossel.style.left = `${(larguraArea - largura) / 2 + estadoAjusteCarrossel.offsetX}px`;
+    imagemAjusteCarrossel.style.top = `${(alturaArea - altura) / 2 + estadoAjusteCarrossel.offsetY}px`;
+  }
+
+  function abrirEditorAjusteCarrossel(arquivo, vaga) {
+    limparEditorAjusteCarrossel();
+    arquivoAjusteCarrossel = arquivo;
+    vagaAjusteCarrossel = vaga;
+    usuarioAjusteCarrossel = usuarioCarrosselId;
+    urlAjusteCarrossel = URL.createObjectURL(arquivo);
+    tituloAjusteCarrossel.textContent = `Ajustar imagem ${vaga}`;
+    imagemAjusteCarrossel.onload = () => {
+      estadoAjusteCarrossel = { zoom: 1, offsetX: 0, offsetY: 0, arraste: null };
+      zoomAjusteCarrossel.value = "1";
+      try {
+        dialogoAjusteCarrossel.showModal();
+        window.requestAnimationFrame(atualizarAjusteCarrossel);
+      } catch (error) {
+        console.error("Não foi possível abrir o ajuste do carrossel:", error);
+        definirStatusUpload("Não foi possível abrir o ajuste da imagem.", true);
+        limparEditorAjusteCarrossel();
+      }
+    };
+    imagemAjusteCarrossel.onerror = () => {
+      definirStatusUpload("Não foi possível abrir essa imagem.", true);
+      limparEditorAjusteCarrossel();
+    };
+    imagemAjusteCarrossel.src = urlAjusteCarrossel;
+  }
+
+  function gerarImagemAjustadaCarrossel() {
+    if (!estadoAjusteCarrossel || !arquivoAjusteCarrossel) {
+      throw new Error("Selecione uma imagem para ajustar.");
+    }
+    const larguraArea = areaAjusteCarrossel.clientWidth;
+    const alturaArea = areaAjusteCarrossel.clientHeight;
+    const escala = estadoAjusteCarrossel.escala;
+    const larguraOrigem = larguraArea / escala;
+    const alturaOrigem = alturaArea / escala;
+    const origemX = Math.max(0, Math.min(
+      imagemAjusteCarrossel.naturalWidth - larguraOrigem,
+      -((larguraArea - estadoAjusteCarrossel.largura) / 2 + estadoAjusteCarrossel.offsetX) / escala
+    ));
+    const origemY = Math.max(0, Math.min(
+      imagemAjusteCarrossel.naturalHeight - alturaOrigem,
+      -((alturaArea - estadoAjusteCarrossel.altura) / 2 + estadoAjusteCarrossel.offsetY) / escala
+    ));
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 1340;
+    const contexto = canvas.getContext("2d");
+    if (!contexto) throw new Error("Este navegador não permite ajustar a imagem.");
+    contexto.imageSmoothingQuality = "high";
+    contexto.drawImage(
+      imagemAjusteCarrossel,
+      origemX,
+      origemY,
+      larguraOrigem,
+      alturaOrigem,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    return new Promise((resolve, reject) => {
+      const qualidade = arquivoAjusteCarrossel.type === "image/png" ? undefined : 0.9;
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error("Não foi possível preparar a imagem ajustada."));
+          return;
+        }
+        if (!tiposImagemPermitidos.has(blob.type)) {
+          reject(new Error("O navegador gerou um formato de imagem não compatível."));
+          return;
+        }
+        resolve(blob);
+      }, arquivoAjusteCarrossel.type, qualidade);
+    });
+  }
+
+  async function aplicarAjusteCarrossel() {
+    if (!arquivoAjusteCarrossel || vagaAjusteCarrossel === null || !estadoAjusteCarrossel) return;
+    if (usuarioAjusteCarrossel !== usuarioCarrosselId) {
+      statusAjusteCarrossel.textContent = "A conta mudou. Feche e selecione a imagem novamente.";
+      return;
+    }
+
+    const vaga = vagaAjusteCarrossel;
+    botaoAplicarAjusteCarrossel.disabled = true;
+    botaoAplicarAjusteCarrossel.textContent = "Preparando...";
+    botaoCancelarAjusteCarrossel.disabled = true;
+    statusAjusteCarrossel.textContent = "Preparando imagem ajustada...";
+    try {
+      const blob = await gerarImagemAjustadaCarrossel();
+      if (usuarioAjusteCarrossel !== usuarioCarrosselId) {
+        throw new Error("A conta mudou. Selecione a imagem novamente.");
+      }
+      const extensao = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
+      const arquivoAjustado = new File([blob], `imagem-${vaga}.${extensao}`, { type: blob.type });
+      if (!arquivoAjustado.size || arquivoAjustado.size > tamanhoMaximoImagem) {
+        throw new Error("A imagem ajustada ultrapassa o limite de 5 MB.");
+      }
+
+      const urlAjustada = URL.createObjectURL(arquivoAjustado);
+      const rascunhoAnterior = rascunhosCarrossel.get(vaga);
+      if (rascunhoAnterior) URL.revokeObjectURL(rascunhoAnterior.url);
+      rascunhosCarrossel.set(vaga, { file: arquivoAjustado, url: urlAjustada });
+      vagasParaRemover.delete(vaga);
+      renderizarVagasCarrossel(slidesSalvos);
+      definirControlesUploadDesabilitados(false);
+      definirStatusUpload(`Imagem ${vaga} ajustada. Clique em Salvar Carrossel para aplicar.`);
+      dialogoAjusteCarrossel.close();
+    } catch (error) {
+      console.error("Não foi possível ajustar a imagem do carrossel:", error);
+      statusAjusteCarrossel.textContent = error instanceof Error
+        ? error.message
+        : "Não foi possível ajustar a imagem.";
+      botaoAplicarAjusteCarrossel.disabled = false;
+      botaoAplicarAjusteCarrossel.textContent = "Aplicar ajuste";
+      botaoCancelarAjusteCarrossel.disabled = false;
+    }
+  }
+
+  zoomAjusteCarrossel.addEventListener("input", () => {
+    if (!estadoAjusteCarrossel) return;
+    estadoAjusteCarrossel.zoom = Number(zoomAjusteCarrossel.value);
+    atualizarAjusteCarrossel();
+  });
+
+  areaAjusteCarrossel.addEventListener("pointerdown", event => {
+    if (!estadoAjusteCarrossel || event.button !== 0) return;
+    estadoAjusteCarrossel.arraste = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      offsetX: estadoAjusteCarrossel.offsetX,
+      offsetY: estadoAjusteCarrossel.offsetY
+    };
+    areaAjusteCarrossel.setPointerCapture(event.pointerId);
+    areaAjusteCarrossel.classList.add("is-dragging");
+  });
+
+  areaAjusteCarrossel.addEventListener("pointermove", event => {
+    const arraste = estadoAjusteCarrossel?.arraste;
+    if (!arraste || arraste.pointerId !== event.pointerId) return;
+    estadoAjusteCarrossel.offsetX = arraste.offsetX + event.clientX - arraste.x;
+    estadoAjusteCarrossel.offsetY = arraste.offsetY + event.clientY - arraste.y;
+    atualizarAjusteCarrossel();
+  });
+
+  const encerrarArrasteAjusteCarrossel = event => {
+    if (estadoAjusteCarrossel?.arraste?.pointerId !== event.pointerId) return;
+    estadoAjusteCarrossel.arraste = null;
+    areaAjusteCarrossel.classList.remove("is-dragging");
+  };
+  areaAjusteCarrossel.addEventListener("pointerup", encerrarArrasteAjusteCarrossel);
+  areaAjusteCarrossel.addEventListener("pointercancel", encerrarArrasteAjusteCarrossel);
+  areaAjusteCarrossel.addEventListener("lostpointercapture", encerrarArrasteAjusteCarrossel);
+
+  dialogoAjusteCarrossel.addEventListener("cancel", event => {
+    if (botaoAplicarAjusteCarrossel.disabled) event.preventDefault();
+  });
+  dialogoAjusteCarrossel.addEventListener("close", limparEditorAjusteCarrossel);
+  botaoCancelarAjusteCarrossel.addEventListener("click", () => {
+    if (!botaoCancelarAjusteCarrossel.disabled) dialogoAjusteCarrossel.close();
+  });
+  botaoAplicarAjusteCarrossel.addEventListener("click", aplicarAjusteCarrossel);
+
   function renderizarVagasCarrossel(slides) {
     const imagensPorVaga = new Map(slides.map(slide => [slide.slot, slide]));
     document.querySelectorAll("[data-home-carousel-slot]").forEach(vaga => {
@@ -27288,17 +27632,9 @@ function configurarCarrosselHome() {
         return;
       }
 
-      const rascunhoAnterior = rascunhosCarrossel.get(vaga);
-      if (rascunhoAnterior) URL.revokeObjectURL(rascunhoAnterior.url);
-      rascunhosCarrossel.set(vaga, {
-        file: arquivo,
-        url: URL.createObjectURL(arquivo)
-      });
-      vagasParaRemover.delete(vaga);
-      renderizarVagasCarrossel(slidesSalvos);
-      definirControlesUploadDesabilitados(false);
-      definirStatusUpload(`Imagem ${vaga} selecionada. Clique em Salvar Carrossel para aplicar.`);
       input.value = "";
+      definirStatusUpload("");
+      abrirEditorAjusteCarrossel(arquivo, vaga);
     });
   });
 
