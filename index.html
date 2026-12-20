@@ -14081,9 +14081,18 @@ button.agendamento-finalizar-button *,
   gap: 1rem;
 }
 
+.anamnese-settings-heading {
+  width: 100%;
+}
+
+.anamnese-settings-heading .catalogo-agendamento-heading-copy {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
 .anamnese-settings-title-row {
   display: flex;
-  width: 100%;
+  width: calc(100% + 1.25rem);
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -16792,8 +16801,14 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
 #tarefasPage .task-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
+  gap: 0;
   color: #07864d;
+}
+
+#tarefasPage .task-progress,
+#tarefasPage .task-meta-recurrence {
+  font-size: .65rem;
+  font-style: italic;
 }
 
 #tarefasPage .task-subtasks {
@@ -16993,6 +17008,11 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
 #taskEditorDialog .task-subtask-editor {
   display: grid;
   gap: .45rem;
+}
+
+#taskEditorDialog #taskSubtasksFields {
+  display: grid;
+  gap: .7rem;
 }
 
 #taskEditorDialog .task-subtask-editor-row {
@@ -30609,19 +30629,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const meta = [];
-    if (task.reminder) meta.push("Avisos ativados");
+    if (task.reminder) meta.push({ text: "Avisos ativados" });
     if (task.recurring) {
       const frequencyLabels = {
         monthly: "mensal",
         weekly: "semanal",
         biweekly: "quinzenal"
       };
-      meta.push(`Recorrência ${frequencyLabels[task.recurrence?.frequency] || frequencyLabels.monthly}`);
+      meta.push({
+        text: `Recorrência ${frequencyLabels[task.recurrence?.frequency] || frequencyLabels.monthly}`,
+        className: "task-meta-recurrence"
+      });
     }
     if (meta.length) {
       const metaLine = document.createElement("p");
       metaLine.className = "task-meta";
-      metaLine.textContent = meta.join(" · ");
+      meta.forEach((item, index) => {
+        const label = document.createElement("span");
+        label.className = item.className || "";
+        label.textContent = `${index ? " · " : ""}${item.text}`;
+        metaLine.append(label);
+      });
       card.append(metaLine);
     }
     return card;
