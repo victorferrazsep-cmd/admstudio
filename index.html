@@ -15561,18 +15561,68 @@ button.agendamento-finalizar-button *,
   line-height: 1;
 }
 
-.account-status-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+.account-status-pill.account-manager-pill {
+  background: transparent;
+  color: #e69a00;
 }
 
-.account-action-buttons {
+.account-manager-pill i {
+  font-size: 0.95rem;
+}
+
+.account-plan-pill {
+  display: inline-flex;
+  min-width: 4.3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.account-plan-pill[data-plan="FREE"] {
+  border-color: #dce3e9;
+  background: #eef2f6;
+  color: #536171;
+}
+
+.account-plan-pill[data-plan="PRO"],
+.account-plan-pill[data-plan="PRO_GIFT"] {
+  border-color: #c9dcf4;
+  background: #eaf3ff;
+  color: #285a91;
+}
+
+.account-plan-pill[data-plan="PREMIUM"],
+.account-plan-pill[data-plan="PREMIUM_GIFT"] {
+  border-color: #f0d99c;
+  background: #fff3d4;
+  color: #805800;
+}
+
+.account-plan-gift-icon {
+  display: inline-block;
+  flex: 0 0 0.95rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.account-row-controls {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .account-approve-button,
@@ -15674,6 +15724,183 @@ button.agendamento-finalizar-button *,
   margin-top: 1rem;
 }
 
+.account-plan-editor {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--bg);
+}
+
+.account-plan-editor[hidden] {
+  display: none;
+}
+
+.account-plan-editor .account-plan-label {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.account-plan-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-plan-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.account-plan-picker > summary {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  list-style: none;
+}
+
+.account-plan-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-plan-picker > summary:focus-visible {
+  outline: 2px solid var(--palette-accent-ink);
+  outline-offset: 2px;
+}
+
+.account-plan-picker-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#accountDetailsDialog .account-plan-picker-value,
+#accountDetailsDialog .account-plan-option span {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.account-plan-picker-summary-icon {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.account-plan-picker > summary[data-plan="PRO_GIFT"],
+.account-plan-option[data-plan="PRO"],
+.account-plan-option[data-plan="PRO_GIFT"] {
+  color: #285a91;
+}
+
+.account-plan-picker > summary[data-plan="PREMIUM_GIFT"],
+.account-plan-option[data-plan="PREMIUM"],
+.account-plan-option[data-plan="PREMIUM_GIFT"] {
+  color: #805800;
+}
+
+.account-plan-options {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  left: 0;
+  display: grid;
+  max-height: 14rem;
+  gap: 0.2rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--white);
+  box-shadow: 0 10px 24px rgba(20, 32, 48, 0.18);
+}
+
+.account-plan-option {
+  display: flex;
+  min-height: 2.35rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.account-plan-option:hover,
+.account-plan-option[aria-pressed="true"] {
+  background: var(--bg);
+}
+
+.account-plan-option:focus-visible {
+  outline: 2px solid var(--palette-accent-ink);
+  outline-offset: -2px;
+}
+
+.account-plan-picker > summary[data-plan="PRO_GIFT"],
+.account-plan-picker > summary[data-plan="PREMIUM_GIFT"] {
+  font-weight: 700;
+}
+
+.account-plan-picker > summary[data-plan="PRO_GIFT"] .account-plan-picker-summary-icon,
+.account-plan-picker > summary[data-plan="PREMIUM_GIFT"] .account-plan-picker-summary-icon {
+  color: currentColor;
+}
+
+.account-plan-picker .account-plan-option-gift {
+  display: inline-flex;
+  align-items: center;
+  color: currentColor;
+}
+
+.account-plan-save-button {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--green-dark);
+  border-radius: 0.6rem;
+  background: var(--green);
+  color: var(--palette-on-primary, #ffffff);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.account-plan-save-button:hover {
+  background: var(--green-dark);
+}
+
+.account-plan-save-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-plan-save-status {
+  margin: 0;
+  color: var(--palette-accent-ink);
+  font-size: 0.78rem;
+}
+
+.account-plan-save-status[data-error="true"] {
+  color: #b4232a;
+}
+
 .account-password-reset-button {
   min-height: 2.5rem;
   padding: 0.55rem 0.85rem;
@@ -15748,9 +15975,9 @@ button.agendamento-finalizar-button *,
 
   .account-table tbody tr[data-account-user-row] {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 2rem;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(10.5rem, auto);
     grid-template-areas:
-      "client status actions"
+      "client client controls"
       "first last last";
     gap: 0.65rem 0.5rem;
     padding: 0.8rem;
@@ -15793,25 +16020,15 @@ button.agendamento-finalizar-button *,
   }
 
   .account-table tbody td:nth-child(4) {
-    grid-area: status;
+    grid-area: controls;
   }
 
-  .account-table tbody td:nth-child(5) {
-    grid-area: actions;
-  }
-
-  .account-table tbody td:nth-child(4)::before,
-  .account-table tbody td:nth-child(5)::before {
+  .account-table tbody td:nth-child(4)::before {
     display: none;
   }
 
-  .account-table tbody td:nth-child(4),
-  .account-table tbody td:nth-child(5) {
+  .account-table tbody td:nth-child(4) {
     justify-content: center;
-  }
-
-  .account-table tbody td:nth-child(4) .account-status-actions {
-    min-width: 0;
   }
 
   .account-table tbody td:nth-child(4) .account-status-pill {
@@ -15826,8 +16043,14 @@ button.agendamento-finalizar-button *,
     white-space: normal;
   }
 
-  .account-table tbody td:nth-child(5) .account-action-buttons {
+  .account-table tbody td:nth-child(4) .account-row-controls {
     justify-content: center;
+    column-gap: 0.6rem;
+    row-gap: 0.45rem;
+  }
+
+  .account-plan-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .account-table tbody tr[data-account-user-row][data-pending-approval="true"] {
@@ -18330,6 +18553,47 @@ body[data-palette-dark="true"] #gestaoContasPage .account-table tbody tr[data-ac
 body[data-palette-dark="true"] #gestaoContasPage .account-table .account-status-pill[data-status="active"] {
   background: #1d5b3e !important;
   color: #d7f5e2 !important;
+}
+
+body[data-palette-dark="true"] #gestaoContasPage .account-table .account-status-pill.account-manager-pill {
+  background: transparent !important;
+  color: #ffc247 !important;
+  -webkit-text-fill-color: #ffc247 !important;
+}
+
+body[data-palette-dark="true"] #gestaoContasPage .account-plan-pill[data-plan="FREE"] {
+  border-color: var(--line) !important;
+  background: #303030 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body[data-palette-dark="true"] #gestaoContasPage .account-plan-pill[data-plan="PRO"],
+body[data-palette-dark="true"] #gestaoContasPage .account-plan-pill[data-plan="PRO_GIFT"] {
+  border-color: #285a91 !important;
+  background: #193a5b !important;
+  color: #d5e8ff !important;
+  -webkit-text-fill-color: #d5e8ff !important;
+}
+
+body[data-palette-dark="true"] #gestaoContasPage .account-plan-pill[data-plan="PREMIUM"],
+body[data-palette-dark="true"] #gestaoContasPage .account-plan-pill[data-plan="PREMIUM_GIFT"] {
+  border-color: #806000 !important;
+  background: #4a3820 !important;
+  color: #ffe3a3 !important;
+  -webkit-text-fill-color: #ffe3a3 !important;
+}
+
+body[data-palette-dark="true"] .account-plan-picker > summary[data-plan="PRO_GIFT"],
+body[data-palette-dark="true"] .account-plan-option[data-plan="PRO"],
+body[data-palette-dark="true"] .account-plan-option[data-plan="PRO_GIFT"] {
+  color: #d5e8ff !important;
+}
+
+body[data-palette-dark="true"] .account-plan-picker > summary[data-plan="PREMIUM_GIFT"],
+body[data-palette-dark="true"] .account-plan-option[data-plan="PREMIUM"],
+body[data-palette-dark="true"] .account-plan-option[data-plan="PREMIUM_GIFT"] {
+  color: #ffe3a3 !important;
 }
 
 body[data-palette-dark="true"] #financeiroResumo .home-section-heading .eyebrow,
@@ -23095,8 +23359,7 @@ body[data-palette-dark="true"] .agendamento-permuta-switch-track::after {
               <th scope="col">Cliente</th>
               <th scope="col">Primeiro login</th>
               <th scope="col">Último login</th>
-              <th scope="col">Situação</th>
-              <th scope="col"><span class="sr-only">Ações</span></th>
+              <th scope="col">Situação / plano / ações</th>
             </tr>
           </thead>
           <tbody id="accountUsersTable"></tbody>
@@ -23155,6 +23418,39 @@ body[data-palette-dark="true"] .agendamento-permuta-switch-track::after {
       <div><dt>Último login</dt><dd id="accountDetailLastLogin">—</dd></div>
       <div><dt>Situação da conta</dt><dd id="accountDetailStatus">—</dd></div>
     </dl>
+    <div class="account-plan-editor">
+      <span class="account-plan-label">Plano da conta</span>
+      <div class="account-plan-controls">
+        <input id="accountDetailPlan" type="hidden" value="FREE">
+        <details id="accountPlanPicker" class="account-plan-picker">
+          <summary id="accountPlanPickerSummary" aria-label="Plano da conta: FREE" aria-controls="accountPlanOptions">
+            <span id="accountPlanPickerValue" class="account-plan-picker-value">FREE</span>
+            <i class="fas fa-chevron-down account-plan-picker-summary-icon" aria-hidden="true"></i>
+          </summary>
+          <div id="accountPlanOptions" class="account-plan-options" role="group" aria-label="Opções de plano">
+            <button class="account-plan-option" type="button" data-plan="FREE" aria-pressed="false">
+              <span>FREE</span>
+            </button>
+            <button class="account-plan-option" type="button" data-plan="PRO" aria-pressed="false">
+              <span>PRO</span>
+            </button>
+            <button class="account-plan-option" type="button" data-plan="PRO_GIFT" aria-label="PRO com presente" aria-pressed="false">
+              <span>PRO</span>
+              <span class="account-plan-option-gift" data-account-gift-icon aria-hidden="true"></span>
+            </button>
+            <button class="account-plan-option" type="button" data-plan="PREMIUM" aria-pressed="false">
+              <span>PREMIUM</span>
+            </button>
+            <button class="account-plan-option" type="button" data-plan="PREMIUM_GIFT" aria-label="PREMIUM com presente" aria-pressed="false">
+              <span>PREMIUM</span>
+              <span class="account-plan-option-gift" data-account-gift-icon aria-hidden="true"></span>
+            </button>
+          </div>
+        </details>
+        <button id="accountPlanSaveButton" class="account-plan-save-button" type="button">Salvar plano</button>
+      </div>
+      <p id="accountPlanSaveStatus" class="account-plan-save-status" role="status" aria-live="polite" hidden></p>
+    </div>
     <div class="account-details-actions">
       <button id="accountPasswordResetButton" class="account-password-reset-button" type="button">
         Enviar link de redefinição de senha
@@ -32718,6 +33014,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailsDialog = document.getElementById("accountDetailsDialog");
   const passwordResetButton = document.getElementById("accountPasswordResetButton");
   const passwordResetStatus = document.getElementById("accountPasswordResetStatus");
+  const accountPlanEditor = document.querySelector(".account-plan-editor");
+  const accountPlanSelect = document.getElementById("accountDetailPlan");
+  const accountPlanPicker = document.getElementById("accountPlanPicker");
+  const accountPlanPickerSummary = document.getElementById("accountPlanPickerSummary");
+  const accountPlanPickerValue = document.getElementById("accountPlanPickerValue");
+  const accountPlanOptionButtons = [...document.querySelectorAll(".account-plan-option")];
+  const accountPlanSaveButton = document.getElementById("accountPlanSaveButton");
+  const accountPlanSaveStatus = document.getElementById("accountPlanSaveStatus");
   let isManager = false;
   let accounts = [];
   let selectedAccount = null;
@@ -32772,6 +33076,65 @@ document.addEventListener("DOMContentLoaded", () => {
     return !account.approved && !account.blocked;
   }
 
+  const accountPlanLabels = {
+    FREE: "FREE",
+    PRO: "PRO",
+    PRO_GIFT: "PRO com presente",
+    PREMIUM: "PREMIUM",
+    PREMIUM_GIFT: "PREMIUM com presente"
+  };
+
+  function normalizeAccountPlan(value) {
+    const plan = String(value || "").trim().toUpperCase();
+    return Object.hasOwn(accountPlanLabels, plan) ? plan : "FREE";
+  }
+
+  function accountPlanLabel(value) {
+    return accountPlanLabels[normalizeAccountPlan(value)];
+  }
+
+  function accountPlanHasGift(value) {
+    const plan = normalizeAccountPlan(value);
+    return plan === "PRO_GIFT" || plan === "PREMIUM_GIFT";
+  }
+
+  function createAccountPlanGiftIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 32 32");
+    svg.setAttribute("class", "account-plan-gift-icon");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+
+    [
+      "M5 13h22v16H5z",
+      "M3 9h26v5H3z",
+      "M16 9v20",
+      "M16 9C11 9 6 6 6 3c0-2 2-2 4-1 3 1 5 4 6 7Z",
+      "M16 9c5 0 10-3 10-6 0-2-2-2-4-1-3 1-5 4-6 7Z"
+    ].forEach((pathData) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", pathData);
+      svg.append(path);
+    });
+
+    return svg;
+  }
+
+  function updateAccountPlanPicker(value) {
+    const plan = normalizeAccountPlan(value);
+    accountPlanSelect.value = plan;
+    accountPlanPickerSummary.dataset.plan = plan;
+    accountPlanPickerSummary.setAttribute("aria-label", `Plano da conta: ${accountPlanLabel(plan)}`);
+    accountPlanPickerValue.replaceChildren(document.createTextNode(plan.replace("_GIFT", "")));
+    if (accountPlanHasGift(plan)) {
+      accountPlanPickerValue.append(createAccountPlanGiftIcon());
+    }
+
+    accountPlanOptionButtons.forEach((option) => {
+      option.setAttribute("aria-pressed", String(option.dataset.plan === plan));
+    });
+  }
+
   function updatePendingBadge(count) {
     const total = Number.isFinite(count) ? count : 0;
     badge.textContent = total > 99 ? "99+" : String(total);
@@ -32801,6 +33164,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ? formatAccountModalDate(account.email_confirmed_at)
         : "Pendente";
     document.getElementById("accountDetailStatus").textContent = accountStatus(account).text;
+    accountPlanEditor.hidden = account.is_manager;
+    updateAccountPlanPicker(account.plan);
+    accountPlanSaveButton.disabled = false;
+    accountPlanSaveStatus.hidden = true;
+    accountPlanSaveStatus.removeAttribute("data-error");
+    accountPlanSaveStatus.textContent = "";
     passwordResetButton.hidden = account.is_manager || !account.email;
     passwordResetButton.disabled = false;
     passwordResetStatus.hidden = true;
@@ -32852,6 +33221,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  async function saveAccountPlan() {
+    const account = selectedAccount;
+    if (!account) return;
+
+    const plan = normalizeAccountPlan(accountPlanSelect.value);
+    accountPlanSaveButton.disabled = true;
+    accountPlanSaveStatus.hidden = false;
+    accountPlanSaveStatus.removeAttribute("data-error");
+    accountPlanSaveStatus.textContent = "Salvando plano...";
+    try {
+      const { data, error } = await invokeAccountAdmin("update_account", {
+        user_id: account.user_id,
+        update_action: "set_plan",
+        plan
+      });
+      if (error) throw error;
+      if (data?.profile?.plan !== plan) {
+        throw new Error("O servidor não confirmou o plano solicitado.");
+      }
+
+      account.plan = plan;
+      renderAccountList();
+      accountPlanSaveStatus.textContent = `Plano ${accountPlanLabel(plan)} salvo.`;
+    } catch (error) {
+      console.error("Não foi possível atualizar o plano da conta.", error);
+      accountPlanSaveStatus.dataset.error = "true";
+      accountPlanSaveStatus.textContent = `Não foi possível salvar o plano: ${error.message}`;
+    } finally {
+      accountPlanSaveButton.disabled = false;
+    }
+  }
+
   function renderAccountRow(account) {
     const row = document.createElement("tr");
     row.dataset.accountUserRow = account.user_id;
@@ -32882,40 +33283,47 @@ document.addEventListener("DOMContentLoaded", () => {
     const pill = document.createElement("span");
     pill.className = "account-status-pill";
     pill.dataset.status = state.type;
-    const statusLabel = account.is_manager ? "Gestora" : state.text;
-    const statusIcon = account.is_manager
-      ? ""
-      : state.type === "active"
+    if (account.is_manager) {
+      pill.classList.add("account-status-pill-icon", "account-manager-pill");
+      const crown = document.createElement("i");
+      crown.className = "fas fa-crown";
+      crown.setAttribute("aria-hidden", "true");
+      pill.append(crown);
+      pill.setAttribute("role", "img");
+      pill.setAttribute("aria-label", "Gestora");
+      pill.title = "Gestora";
+    } else {
+      const statusIcon = state.type === "active"
         ? "✓"
         : state.type === "blocked"
           ? "✕"
           : "";
-    pill.classList.toggle("account-status-pill-icon", Boolean(statusIcon));
-    pill.textContent = statusIcon || statusLabel;
-    if (statusIcon) {
-      pill.setAttribute("role", "img");
-      pill.setAttribute("aria-label", statusLabel);
-      pill.title = statusLabel;
+      pill.classList.toggle("account-status-pill-icon", Boolean(statusIcon));
+      pill.textContent = statusIcon || state.text;
+      if (statusIcon) {
+        pill.setAttribute("role", "img");
+        pill.setAttribute("aria-label", state.text);
+        pill.title = state.text;
+      }
     }
-    const statusActions = document.createElement("div");
-    statusActions.className = "account-status-actions";
-    statusActions.append(pill);
-    if (!account.is_manager && requiresApproval(account)) {
-      const approve = document.createElement("button");
-      approve.className = "account-approve-button";
-      approve.type = "button";
-      approve.textContent = "Aprovar";
-      approve.addEventListener("click", event => {
-        event.stopPropagation();
-        void updateAccount(account.user_id, "approve");
-      });
-      statusActions.append(approve);
-    }
-    row.append(makeCell(statusActions, "Situação"));
-
-    const actions = document.createElement("div");
-    actions.className = "account-action-buttons";
+    const controls = document.createElement("div");
+    controls.className = "account-row-controls";
+    controls.append(pill);
     if (!account.is_manager) {
+      const plan = normalizeAccountPlan(account.plan);
+      const planPill = document.createElement("span");
+      planPill.className = "account-plan-pill";
+      planPill.dataset.plan = plan;
+      const basePlan = plan.replace("_GIFT", "");
+      const hasGift = accountPlanHasGift(plan);
+      planPill.textContent = basePlan;
+      planPill.title = hasGift ? `Plano ${basePlan} com presente` : `Plano ${basePlan}`;
+      planPill.setAttribute("aria-label", planPill.title);
+      if (hasGift) {
+        planPill.append(createAccountPlanGiftIcon());
+      }
+      controls.append(planPill);
+
       const lock = document.createElement("button");
       lock.className = "account-lock-button";
       lock.type = "button";
@@ -32930,9 +33338,20 @@ document.addEventListener("DOMContentLoaded", () => {
         event.stopPropagation();
         void updateAccount(account.user_id, account.blocked ? "unblock" : "block");
       });
-      actions.append(lock);
+      controls.append(lock);
     }
-    row.append(makeCell(actions, "Bloqueio"));
+    if (!account.is_manager && requiresApproval(account)) {
+      const approve = document.createElement("button");
+      approve.className = "account-approve-button";
+      approve.type = "button";
+      approve.textContent = "Aprovar";
+      approve.addEventListener("click", event => {
+        event.stopPropagation();
+        void updateAccount(account.user_id, "approve");
+      });
+      controls.append(approve);
+    }
+    row.append(makeCell(controls, "Situação, plano e ações"));
     return row;
   }
 
@@ -33015,6 +33434,28 @@ document.addEventListener("DOMContentLoaded", () => {
     void loadAccounts();
   });
   document.getElementById("closeAccountDetails").addEventListener("click", () => detailsDialog.close());
+  accountPlanOptionButtons.forEach((option) => {
+    option.querySelector("[data-account-gift-icon]")?.append(createAccountPlanGiftIcon());
+    option.addEventListener("click", () => {
+      updateAccountPlanPicker(option.dataset.plan);
+      accountPlanPicker.open = false;
+      accountPlanPickerSummary.focus();
+    });
+  });
+  accountPlanPicker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && accountPlanPicker.open) {
+      event.preventDefault();
+      accountPlanPicker.open = false;
+      accountPlanPickerSummary.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (accountPlanPicker.open && !accountPlanPicker.contains(event.target)) {
+      accountPlanPicker.open = false;
+    }
+  });
+  updateAccountPlanPicker(accountPlanSelect.value);
+  accountPlanSaveButton.addEventListener("click", () => void saveAccountPlan());
   detailsDialog.addEventListener("close", () => {
     selectedAccount = null;
   });
