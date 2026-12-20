@@ -14092,7 +14092,7 @@ button.agendamento-finalizar-button *,
 
 .anamnese-settings-title-row {
   display: flex;
-  width: calc(100% + 1.25rem);
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -14179,10 +14179,10 @@ button.agendamento-finalizar-button *,
 .anamnese-question-editor {
   display: grid;
   gap: 0.85rem;
-  padding: 1rem;
-  border: 1px solid #e5e9ee;
-  border-radius: 0.85rem;
-  background: #f8fafb;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .anamnese-question-editor[hidden] {
@@ -14191,8 +14191,8 @@ button.agendamento-finalizar-button *,
 
 .anamnese-question-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
 }
 
 #configuracoesPage .anamnese-settings-group {
@@ -14229,14 +14229,94 @@ button.agendamento-finalizar-button *,
 
 .anamnese-settings-technique-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
 }
 
 #configuracoesPage .anamnese-settings-field {
   display: grid;
+  box-sizing: border-box;
   min-width: 0;
+  min-height: 2rem;
+  gap: 0.35rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid #e5e9ee;
+  border-radius: 0.4rem;
+  background: #f8fafb;
+  color: #374151;
+  font-size: 0.72rem;
+}
+
+#configuracoesPage .anamnese-settings-field:hover {
+  border-color: #b6e4cc;
+  background: #e8f8f0;
+  color: #07864d;
+}
+
+.anamnese-settings-item-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#configuracoesPage .anamnese-settings-item-toggle {
+  display: flex;
+  min-width: 0;
+  min-height: 1.8rem !important;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  color: #374151 !important;
+  box-shadow: none !important;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  transform: none !important;
+}
+
+.anamnese-settings-item-toggle:hover {
+  background: transparent !important;
+  color: #056b3c !important;
+}
+
+#configuracoesPage .anamnese-settings-field:hover .anamnese-settings-item-toggle {
+  color: #07864d !important;
+}
+
+.anamnese-settings-item-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.anamnese-settings-item-chevron {
+  flex: 0 0 auto;
+  color: #647184;
+  transition: transform 0.18s ease;
+}
+
+#configuracoesPage .anamnese-settings-field:hover .anamnese-settings-item-chevron {
+  color: #07864d;
+}
+
+.anamnese-settings-item-toggle[aria-expanded="true"] .anamnese-settings-item-chevron {
+  transform: rotate(180deg);
+}
+
+.anamnese-settings-item-content {
+  display: grid;
   gap: 0.3rem;
+  padding: 0.35rem 0.1rem 0.1rem;
+  border-top: 1px solid #e5e9ee;
+}
+
+.anamnese-settings-item-content[hidden] {
+  display: none !important;
 }
 
 #configuracoesPage .anamnese-settings-input-wrap {
@@ -14244,9 +14324,25 @@ button.agendamento-finalizar-button *,
   min-width: 0;
 }
 
+#configuracoesPage .anamnese-settings-input-wrap,
 .anamnese-settings-answer-config {
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.anamnese-settings-field-label {
+  color: #647184;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.anamnese-settings-answer-controls {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
 }
 
 .anamnese-settings-answer-config[hidden],
@@ -14263,7 +14359,7 @@ button.agendamento-finalizar-button *,
   padding: 0.45rem 0.6rem;
   border: 1px solid #d7dee7 !important;
   border-radius: 0.6rem;
-  background: #ffffff !important;
+  background: #f3f4f6 !important;
   color: #17243a !important;
   font: inherit;
   font-size: 0.75rem;
@@ -14275,33 +14371,32 @@ button.agendamento-finalizar-button *,
   box-sizing: border-box;
   width: 100% !important;
   min-height: 2.65rem;
-  padding: 0.5rem 2.7rem 0.5rem 0.65rem;
+  padding: 0.5rem 0.65rem;
   border: 1px solid #d7dee7 !important;
   border-radius: 0.65rem;
-  background: #ffffff !important;
+  background: #f3f4f6 !important;
   color: #17243a !important;
   font: inherit;
 }
 
 #configuracoesPage .anamnese-settings-visibility {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.25rem;
+  position: static;
   display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  min-height: 1.8rem !important;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 0.5rem;
   background: transparent !important;
-  color: #647184;
+  color: #07864d;
   cursor: pointer;
 }
 
 #configuracoesPage .anamnese-settings-visibility:hover {
-  background: transparent !important;
-  color: #17243a;
+  background: #d6f1e0 !important;
+  color: #056b3c;
 }
 
 #configuracoesPage .anamnese-settings-visibility[aria-pressed="true"] {
@@ -14309,7 +14404,7 @@ button.agendamento-finalizar-button *,
 }
 
 #configuracoesPage .anamnese-settings-visibility i {
-  font-size: 0.9rem;
+  font-size: 0.75rem;
 }
 
 #configuracoesPage .anamnese-question-grid input:focus {
@@ -14455,11 +14550,11 @@ button.agendamento-finalizar-button *,
   }
 
   .anamnese-question-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .anamnese-settings-technique-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .anamnese-settings-action-buttons {
@@ -17438,6 +17533,13 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
   -webkit-text-fill-color: #000000 !important;
 }
 
+#insumosPage .stock-panel-heading p {
+  color: #6b7280 !important;
+  -webkit-text-fill-color: #6b7280 !important;
+  font-size: 0.7rem;
+  font-style: italic;
+}
+
 @media (max-width: 700px) {
   :is(
     dialog,
@@ -18757,6 +18859,31 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
                 <span class="visual-theme-swatch" style="background:#E82F3D"></span>
                 <span class="visual-theme-copy">Vermelho, #E82F3D</span>
               </label>
+              <label class="visual-theme-option" title="Azul celeste — #5AA9E6">
+                <input type="radio" name="visualAccent" value="#5AA9E6">
+                <span class="visual-theme-swatch" style="background:#5AA9E6"></span>
+                <span class="visual-theme-copy">Azul celeste, #5AA9E6</span>
+              </label>
+              <label class="visual-theme-option" title="Azul marinho — #2D4F7C">
+                <input type="radio" name="visualAccent" value="#2D4F7C">
+                <span class="visual-theme-swatch" style="background:#2D4F7C"></span>
+                <span class="visual-theme-copy">Azul marinho, #2D4F7C</span>
+              </label>
+              <label class="visual-theme-option" title="Ciano — #48BFC4">
+                <input type="radio" name="visualAccent" value="#48BFC4">
+                <span class="visual-theme-swatch" style="background:#48BFC4"></span>
+                <span class="visual-theme-copy">Ciano, #48BFC4</span>
+              </label>
+              <label class="visual-theme-option" title="Laranja queimado — #D97735">
+                <input type="radio" name="visualAccent" value="#D97735">
+                <span class="visual-theme-swatch" style="background:#D97735"></span>
+                <span class="visual-theme-copy">Laranja queimado, #D97735</span>
+              </label>
+              <label class="visual-theme-option" title="Terracota — #C56A4E">
+                <input type="radio" name="visualAccent" value="#C56A4E">
+                <span class="visual-theme-swatch" style="background:#C56A4E"></span>
+                <span class="visual-theme-copy">Terracota, #C56A4E</span>
+              </label>
             </div>
           </fieldset>
         </div>
@@ -19820,8 +19947,26 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           field.className = "anamnese-settings-field";
           field.dataset.anamneseField = fieldKey;
 
+          const header = document.createElement("div");
+          header.className = "anamnese-settings-item-header";
+          const itemToggle = document.createElement("button");
+          itemToggle.type = "button";
+          itemToggle.className = "anamnese-settings-item-toggle";
+          itemToggle.setAttribute("aria-expanded", "false");
+          itemToggle.setAttribute("aria-controls", `anamneseSettingsContent-${fieldKey}`);
+          const itemTitle = document.createElement("span");
+          itemTitle.className = "anamnese-settings-item-title";
+          itemTitle.textContent = input.value.trim() || input.getAttribute("aria-label") || "Campo da anamnese";
+          const itemChevron = document.createElement("i");
+          itemChevron.className = "fas fa-chevron-down anamnese-settings-item-chevron";
+          itemChevron.setAttribute("aria-hidden", "true");
+          itemToggle.append(itemTitle, itemChevron);
+
           const control = document.createElement("div");
           control.className = "anamnese-settings-input-wrap";
+          const questionLabel = document.createElement("span");
+          questionLabel.className = "anamnese-settings-field-label";
+          questionLabel.textContent = "Pergunta:";
           const visibilityButton = document.createElement("button");
           visibilityButton.type = "button";
           visibilityButton.className = "anamnese-settings-visibility";
@@ -19835,7 +19980,11 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
           const answerConfig = document.createElement("div");
           answerConfig.className = "anamnese-settings-answer-config";
-          answerConfig.hidden = true;
+          const answerLabel = document.createElement("span");
+          answerLabel.className = "anamnese-settings-field-label";
+          answerLabel.textContent = "Resposta:";
+          const answerControls = document.createElement("div");
+          answerControls.className = "anamnese-settings-answer-controls";
           const answerTypeSelect = document.createElement("select");
           answerTypeSelect.dataset.answerTypeFor = fieldKey;
           answerTypeSelect.setAttribute("aria-label", `Tipo de resposta para ${input.getAttribute("aria-label")}`);
@@ -19857,17 +20006,57 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           answerOptionsInput.placeholder = "Alternativas separadas por vírgula";
           answerOptionsInput.setAttribute("aria-label", `Alternativas de resposta para ${input.getAttribute("aria-label")}`);
           answerOptionsInput.hidden = true;
-          answerConfig.append(answerTypeSelect, answerOptionsInput);
+          answerControls.append(answerTypeSelect, answerOptionsInput);
+          answerConfig.append(answerLabel, answerControls);
+
+          const fieldContent = document.createElement("div");
+          fieldContent.id = `anamneseSettingsContent-${fieldKey}`;
+          fieldContent.className = "anamnese-settings-item-content";
+          fieldContent.hidden = true;
 
           input.parentElement.replaceChild(field, input);
-          field.append(control, answerConfig);
-          control.append(input, visibilityButton);
+          field.append(header, fieldContent);
+          header.append(itemToggle, visibilityButton);
+          fieldContent.append(control, answerConfig);
+          control.append(questionLabel, input);
+          itemToggle.addEventListener("click", () => {
+            const expanded = itemToggle.getAttribute("aria-expanded") !== "true";
+            setQuestionFieldExpanded({
+              fieldContent,
+              itemToggle
+            }, expanded);
+            status.textContent = "";
+          });
           visibilityButtons.push(visibilityButton);
-          answerTypeControls.push({ key: fieldKey, answerConfig, answerTypeSelect, answerOptionsInput });
+          answerTypeControls.push({
+            key: fieldKey,
+            answerTypeSelect,
+            answerOptionsInput,
+            fieldContent,
+            itemToggle,
+            itemTitle,
+            questionInput: input
+          });
         });
       }
 
       enhanceQuestionFields();
+
+      function setQuestionFieldExpanded(fieldControl, expanded) {
+        fieldControl.fieldContent.hidden = !expanded;
+        fieldControl.itemToggle.setAttribute("aria-expanded", String(expanded));
+        updateEditorState();
+      }
+
+      function updateQuestionItemTitle(input) {
+        const fieldControl = answerTypeControls.find(control =>
+          control.key === input.dataset.anamneseQuestion
+        );
+        if (fieldControl) {
+          fieldControl.itemTitle.textContent =
+            input.value.trim() || input.getAttribute("aria-label") || "Campo da anamnese";
+        }
+      }
 
       function normalizeSettings(value) {
         const questions = value?.perguntas || value?.questions;
@@ -20061,14 +20250,14 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       }
 
       function renderAnswerTypeControls(settings) {
-        answerTypeControls.forEach(({ key, answerConfig, answerTypeSelect, answerOptionsInput }) => {
+        answerTypeControls.forEach(({ key, answerTypeSelect, answerOptionsInput, fieldContent }) => {
           const type = settings.answerTypes[key];
           const visible = settings.visibility[key] !== false;
           answerTypeSelect.value = type;
           answerOptionsInput.value = settings.answerOptions[key].join(", ");
-          answerConfig.hidden = !visible;
           answerOptionsInput.hidden = type !== "opcoes";
-          answerOptionsInput.required = enabledInput.checked && visible && type === "opcoes";
+          answerOptionsInput.required =
+            enabledInput.checked && visible && !fieldContent.hidden && type === "opcoes";
           answerOptionsInput.setCustomValidity("");
         });
       }
@@ -20080,14 +20269,23 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         techniqueEnabledInput.disabled = !enabled;
         techniqueEnabledText.textContent = techniqueEnabledInput.checked ? "Sim" : "Não";
         questionInputs.forEach(input => {
+          const fieldControl = answerTypeControls.find(control =>
+            control.key === input.dataset.anamneseQuestion
+          );
           input.disabled = !enabled;
-          input.required = enabled;
+          input.required = enabled && Boolean(fieldControl && !fieldControl.fieldContent.hidden);
           input.setCustomValidity("");
         });
         visibilityButtons.forEach(button => { button.disabled = !enabled; });
-        answerTypeControls.forEach(({ answerTypeSelect, answerOptionsInput }) => {
+        answerTypeControls.forEach(({ key, answerTypeSelect, answerOptionsInput, fieldContent, itemToggle }) => {
+          const visible = visibilityButtons.find(button =>
+            button.dataset.anamneseVisibilityToggle === key
+          )?.dataset.visible !== "false";
           answerTypeSelect.disabled = !enabled;
           answerOptionsInput.disabled = !enabled;
+          answerOptionsInput.required =
+            enabled && visible && !fieldContent.hidden && answerTypeSelect.value === "opcoes";
+          itemToggle.disabled = !enabled;
         });
       }
 
@@ -20097,6 +20295,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         techniqueEnabledInput.checked = currentSettings.visibility.tecnicaRealizada;
         questionInputs.forEach(input => {
           input.value = currentSettings.questions[input.dataset.anamneseQuestion];
+          updateQuestionItemTitle(input);
         });
         renderVisibilityButtons(currentSettings.visibility);
         renderAnswerTypeControls(currentSettings);
@@ -20142,6 +20341,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       questionInputs.forEach(input => {
         input.addEventListener("input", () => {
           input.setCustomValidity("");
+          updateQuestionItemTitle(input);
           status.textContent = "";
         });
       });
@@ -20299,17 +20499,42 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
       form.addEventListener("submit", async event => {
         event.preventDefault();
-        questionInputs.forEach(input => {
-          input.setCustomValidity(input.value.trim() ? "" : "Preencha o texto deste campo.");
-        });
-        answerTypeControls.forEach(({ key, answerTypeSelect, answerOptionsInput }) => {
-          const visible = visibilityButtons.find(button => button.dataset.anamneseVisibilityToggle === key)?.dataset.visible !== "false";
-          const hasOptions = answerOptionsInput.value.split(",").some(option => option.trim());
-          answerOptionsInput.setCustomValidity(answerTypeSelect.value === "opcoes" && visible && !hasOptions
-            ? "Informe pelo menos uma alternativa, separada por vírgula."
-            : "");
-        });
-        if (!form.reportValidity()) return;
+        questionInputs.forEach(input => input.setCustomValidity(""));
+        answerTypeControls.forEach(({ answerOptionsInput }) => answerOptionsInput.setCustomValidity(""));
+
+        const emptyQuestion = enabledInput.checked
+          ? questionInputs.find(input => !input.value.trim())
+          : null;
+        if (emptyQuestion) {
+          const fieldControl = answerTypeControls.find(control =>
+            control.key === emptyQuestion.dataset.anamneseQuestion
+          );
+          if (fieldControl?.fieldContent.hidden) {
+            setQuestionFieldExpanded(fieldControl, true);
+          }
+          status.textContent = "Preencha o texto deste campo.";
+          emptyQuestion.focus();
+          emptyQuestion.reportValidity();
+          return;
+        }
+
+        const missingAnswerOptions = enabledInput.checked
+          ? answerTypeControls.find(({ key, answerTypeSelect, answerOptionsInput }) => {
+            const visible = visibilityButtons.find(button =>
+              button.dataset.anamneseVisibilityToggle === key
+            )?.dataset.visible !== "false";
+            return answerTypeSelect.value === "opcoes" &&
+              visible &&
+              !answerOptionsInput.value.split(",").some(option => option.trim());
+          })
+          : null;
+        if (missingAnswerOptions) {
+          setQuestionFieldExpanded(missingAnswerOptions, true);
+          status.textContent = "Informe pelo menos uma alternativa, separada por vírgula.";
+          missingAnswerOptions.answerOptionsInput.focus();
+          missingAnswerOptions.answerOptionsInput.reportValidity();
+          return;
+        }
 
         const userId = currentUserId;
         if (!userId) {
