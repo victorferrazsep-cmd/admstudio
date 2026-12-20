@@ -14757,6 +14757,18 @@ button.agendamento-finalizar-button *,
   color: #087343;
 }
 
+.account-status-pill-icon {
+  box-sizing: border-box;
+  flex: 0 0 1.8rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  min-width: 1.8rem;
+  justify-content: center;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .account-status-actions {
   display: flex;
   align-items: center;
@@ -14962,6 +14974,11 @@ button.agendamento-finalizar-button *,
     gap: 0.25rem;
     padding: 0;
     overflow-wrap: anywhere;
+  }
+
+  .account-table tbody td:nth-child(2),
+  .account-table tbody td:nth-child(3) {
+    border-bottom: 0 !important;
   }
 
   .account-table tbody td::before {
@@ -17236,7 +17253,14 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
   #homePage > .home-brand-header,
   .page:not(#homePage) > .page-title-row,
   #relatoriosPage > .reports-header {
-    padding-left: 3rem !important;
+    padding-left: 3.375rem !important;
+  }
+
+  #homePage > .home-brand-header {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 
   #tarefasPage.page > .page-title-row,
@@ -17326,6 +17350,19 @@ body:has(dialog[open]) #menuBtn,
 body:has(.fixed.inset-0:not(.hidden)) #menuBtn,
 body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria-hidden="true"])) #menuBtn {
   display: none !important;
+}
+
+@media (max-width: 700px) {
+  dialog::backdrop,
+  .modal-backdrop:not(.hidden),
+  .stock-modal-backdrop:not(.hidden),
+  .anamnese-preview-modal:not(.hidden) > .anamnese-preview-backdrop,
+  .fixed.inset-0:not(.hidden) > .absolute.inset-0,
+  .fixed.inset-0:not(.hidden) > button.absolute.inset-0 {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
 }
 
 </style>
@@ -29995,7 +30032,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const pill = document.createElement("span");
     pill.className = "account-status-pill";
     pill.dataset.status = state.type;
-    pill.textContent = account.is_manager ? "Gestora" : state.text;
+    const statusLabel = account.is_manager ? "Gestora" : state.text;
+    const statusIcon = account.is_manager
+      ? ""
+      : state.type === "active"
+        ? "✓"
+        : state.type === "blocked"
+          ? "✕"
+          : "";
+    pill.classList.toggle("account-status-pill-icon", Boolean(statusIcon));
+    pill.textContent = statusIcon || statusLabel;
+    if (statusIcon) {
+      pill.setAttribute("role", "img");
+      pill.setAttribute("aria-label", statusLabel);
+      pill.title = statusLabel;
+    }
     const statusActions = document.createElement("div");
     statusActions.className = "account-status-actions";
     statusActions.append(pill);
