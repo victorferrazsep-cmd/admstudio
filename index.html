@@ -14901,8 +14901,96 @@ button.agendamento-finalizar-button *,
   }
 
   .account-list-heading {
-    align-items: flex-start;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .account-table-wrap {
+    overflow-x: hidden;
+  }
+
+  .account-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .account-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .account-table tbody {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .account-table tbody tr[data-account-user-row] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "client client"
+      "status actions"
+      "first last";
+    gap: 0.65rem 0.75rem;
+    padding: 0.8rem;
+    border: 1px solid #e6ecef;
+    border-radius: 0.8rem;
+    background: #fff;
+  }
+
+  .account-table tbody td {
+    display: flex;
+    min-width: 0;
     flex-direction: column;
+    gap: 0.25rem;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .account-table tbody td::before {
+    content: attr(data-account-label);
+    color: #7b8798;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .account-table tbody td:nth-child(1) {
+    grid-area: client;
+  }
+
+  .account-table tbody td:nth-child(2) {
+    grid-area: first;
+  }
+
+  .account-table tbody td:nth-child(3) {
+    grid-area: last;
+  }
+
+  .account-table tbody td:nth-child(4) {
+    grid-area: status;
+  }
+
+  .account-table tbody td:nth-child(5) {
+    grid-area: actions;
+  }
+
+  .account-table tbody td:nth-child(5) .account-action-buttons {
+    justify-content: flex-start;
+  }
+
+  .account-table tbody tr[data-account-user-row][data-pending-approval="true"] {
+    background: #fff5cc;
+  }
+
+  .account-table tbody tr[data-account-user-row][data-account-blocked="true"] > td {
+    color: #9aa3af;
   }
 
   .account-signup-notifications li {
@@ -17116,8 +17204,13 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
   }
 
   #homePage > .home-brand-header #studioAppLogo,
-  #homePage .home-brand-greeting {
-    transform: none;
+  #homePage .home-brand-greeting,
+  #homePage > .home-brand-header > .page-notification-icon,
+  .page:not(#homePage) > .page-title-row > .page-heading,
+  .page:not(#homePage) > .page-title-row > .page-notification-icon,
+  #relatoriosPage > .reports-header > .page-heading,
+  #relatoriosPage > .reports-header > .page-notification-icon {
+    transform: translateY(2px) !important;
   }
 
   body.flex.h-screen {
@@ -20356,7 +20449,7 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
         <span class="page-heading-icon"><i class="fas fa-boxes-stacked" aria-hidden="true"></i></span>
         <span class="page-heading-copy">
           <span class="page-heading-title">Gestão de Estoque</span>
-          <span class="page-heading-subtitle">Produtos, compras e movimentações de estoque</span>
+          <span class="page-heading-subtitle">Produtos, compras e movimentações</span>
         </span>
       </h2>
     </div>
@@ -20599,7 +20692,7 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
         <span class="page-heading-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
         <span class="page-heading-copy">
           <span class="page-heading-title">Gestão de Contas</span>
-          <span class="page-heading-subtitle">Revise novos cadastros, acompanhe os acessos e gerencie as contas.</span>
+          <span class="page-heading-subtitle">Revise e gerencie contas cadastradas.</span>
         </span>
       </h1>
       <button id="refreshAccountsButton" class="notification-icon-button account-refresh-button" type="button"
@@ -29725,8 +29818,9 @@ document.addEventListener("DOMContentLoaded", () => {
     badge.setAttribute("aria-label", `${total} cadastro(s) pendente(s)`);
   }
 
-  function makeCell(content) {
+  function makeCell(content, label) {
     const cell = document.createElement("td");
+    cell.dataset.accountLabel = label;
     if (content instanceof Node) cell.append(content);
     else cell.textContent = content;
     return cell;
@@ -29819,9 +29913,9 @@ document.addEventListener("DOMContentLoaded", () => {
     email.className = "account-user-email";
     email.textContent = account.email;
     identity.append(name, email);
-    row.append(makeCell(identity));
-    row.append(makeCell(formatAccountDate(account.first_login_at)));
-    row.append(makeCell(formatAccountDate(account.last_login_at)));
+    row.append(makeCell(identity, "Cliente"));
+    row.append(makeCell(formatAccountDate(account.first_login_at), "Primeiro login"));
+    row.append(makeCell(formatAccountDate(account.last_login_at), "Último login"));
 
     const state = accountStatus(account);
     const pill = document.createElement("span");
@@ -29842,7 +29936,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       statusActions.append(approve);
     }
-    row.append(makeCell(statusActions));
+    row.append(makeCell(statusActions, "Situação"));
 
     const actions = document.createElement("div");
     actions.className = "account-action-buttons";
@@ -29863,7 +29957,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       actions.append(lock);
     }
-    row.append(makeCell(actions));
+    row.append(makeCell(actions, "Bloqueio"));
     return row;
   }
 
