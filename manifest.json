@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Studio Sa Lopes",
-  "short_name": "Sa Lopes",
+  "name": "ADM Studio",
+  "short_name": "ADM Studio",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,15 +12,9 @@
   "theme_color": "#1e1e1e",
   "icons": [
     {
-      "src": "Assets/app-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "Assets/app-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "Assets/adm-studio-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
