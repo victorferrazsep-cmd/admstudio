@@ -56,6 +56,25 @@
   function tecnicaAgendamento(evento) {
     return evento?.Tecnica || evento?.Procedimento || "";
   }
+  function normalizarTextoTipoProcedimento(tipo) {
+    return String(tipo || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+  function tipoTecnicaAgendamento(tecnica) {
+    const tipo = normalizarTextoTipoProcedimento(tecnica);
+    if (tipo.includes("manutencao") || tipo.includes("manutencoes") || tipo.includes("retorno")) return "retorno";
+    if (tipo.includes("aplicacao") || tipo.includes("aplicacoes") || tipo.includes("atendimento")) return "atendimento";
+    return "";
+  }
+  function canonicalizarTipoProcedimento(tipo) {
+    const normalizado = normalizarTextoTipoProcedimento(tipo);
+    if (["aplicacao", "aplicacoes", "atendimento", "atendimentos"].includes(normalizado)) return "Atendimento";
+    if (["manutencao", "manutencoes", "retorno", "retornos"].includes(normalizado)) return "Retorno";
+    return String(tipo || "").trim();
+  }
   function formatarDescricaoPresenca(descricao, data) {
     const partes = /^Presença:\s*(.*?)\s+-\s*(.*)$/i.exec(String(descricao || ""));
     if (!partes) return descricao;
@@ -66,7 +85,11 @@
       : nomes[0] || "";
     const dataIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(data || ""));
     const dataFormatada = dataIso ? ` ${dataIso[3]}/${dataIso[2]}` : "";
-    const detalhe = /^(aplicação|manutenção)$/i.test(partes[2].trim())
+    const tipoPresenca = normalizarTextoTipoProcedimento(partes[2]);
+    const detalhe = [
+      "aplicacao", "aplicacoes", "atendimento", "atendimentos",
+      "manutencao", "manutencoes", "retorno", "retornos"
+    ].includes(tipoPresenca)
       ? ""
       : ` - ${partes[2].trim()}`;
     return `${dataFormatada.trim() ? `${dataFormatada.trim()} - ` : ""}${nomeCliente}${detalhe}`;
@@ -1313,6 +1336,148 @@
     margin-top: 0.3rem;
     color: var(--muted-text);
     font-size: 0.75rem;
+  }
+
+  .home-carousel-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .home-carousel-upload-slot {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .home-carousel-upload-preview {
+    position: relative;
+    display: grid;
+    width: min(100%, 7rem);
+    aspect-ratio: 1;
+    place-items: center;
+    justify-self: center;
+    overflow: hidden;
+    border: 1px dashed rgba(148, 163, 184, 0.5);
+    border-radius: 0.75rem;
+    background: var(--input-bg);
+    color: var(--muted-text);
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .home-carousel-upload-preview:focus-within {
+    outline: 2px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .home-carousel-upload-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .home-carousel-upload-placeholder {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .home-carousel-upload-placeholder i {
+    color: var(--rose);
+    font-size: 1.25rem;
+  }
+
+  .home-carousel-upload-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .home-carousel-upload-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .home-carousel-upload-remove {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #4b5563;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .home-carousel-upload-remove:hover:not(:disabled) {
+    background: #374151;
+  }
+
+  .home-carousel-upload-remove:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .home-carousel-upload-status {
+    min-height: 1.25rem;
+    flex: 1 1 12rem;
+    margin: 0;
+    color: var(--muted-text);
+    font-size: 0.82rem;
+  }
+
+  .home-carousel-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .home-carousel-upload-actions .home-carousel-upload-status {
+    margin-right: auto;
+  }
+
+  .home-carousel-upload-actions button {
+    min-height: 2.5rem;
+  }
+
+  .home-carousel-upload-status[data-error="true"] {
+    color: #c62828;
+  }
+
+  #homeCarouselCard[hidden],
+  .home-carousel-upload-preview img[hidden] {
+    display: none !important;
+  }
+
+  .home-feature-grid:not(.has-carousel) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-feature-grid:not(.has-carousel) > .upcoming-card {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 640px) {
+    .home-carousel-upload-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-carousel-upload-preview {
+      width: 100%;
+    }
   }
 
   .visual-logo-upload {
@@ -18135,10 +18300,10 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 </section>
 
 <div class="grid gap-5 mb-5 home-feature-grid">
-  <div class="card rounded-xl shadow p-3">
-    <div id="homeCarousel" class="home-carousel" role="group" aria-label="Carrossel de imagens do Studio Sa Lopes">
-      <img id="homeCarouselImage" src="Assets/Carrossel/1.png" alt="Imagem 1 de 4 do Studio Sa Lopes" class="home-feature-image" draggable="false">
-      <img id="homeCarouselNextImage" src="Assets/Carrossel/1.png" alt="" class="home-feature-image is-inactive" aria-hidden="true" draggable="false">
+  <div id="homeCarouselCard" class="card rounded-xl shadow p-3" hidden>
+  <div id="homeCarousel" class="home-carousel" role="group" aria-label="Carrossel de imagens do aplicativo">
+    <img id="homeCarouselImage" alt="" class="home-feature-image" draggable="false">
+    <img id="homeCarouselNextImage" alt="" class="home-feature-image is-inactive" aria-hidden="true" draggable="false">
       <button id="homeCarouselShare" class="home-carousel-share" type="button" aria-label="Compartilhar imagens do carrossel" aria-haspopup="dialog">
         <i class="fas fa-share-nodes" aria-hidden="true"></i>
       </button>
@@ -18152,12 +18317,8 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             <p>Selecione uma ou mais imagens. Na próxima tela, escolha o WhatsApp para enviar.</p>
           </div>
         </div>
-        <div class="home-share-options">
+        <div id="homeShareOptions" class="home-share-options">
           <label><input id="homeShareAll" type="checkbox"> Todas as imagens</label>
-          <label><input type="checkbox" name="homeShareImage" value="1.png"> Imagem 1</label>
-          <label><input type="checkbox" name="homeShareImage" value="2.png"> Imagem 2</label>
-          <label><input type="checkbox" name="homeShareImage" value="3.png"> Imagem 3</label>
-          <label><input type="checkbox" name="homeShareImage" value="4.png"> Imagem 4</label>
         </div>
         <div class="home-share-actions">
           <button id="homeShareCancel" class="btn-primary px-4 py-2 rounded-md" type="button">Cancelar</button>
@@ -19280,6 +19441,68 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           </fieldset>
         </div>
       </section>
+      <section class="card rounded-xl shadow p-5 mb-5" aria-labelledby="homeCarouselSettingsTitle">
+        <div class="catalogo-agendamento-heading">
+          <div class="catalogo-agendamento-heading-copy">
+            <h3 id="homeCarouselSettingsTitle">Imagens do carrossel</h3>
+            <p>Adicione até quatro imagens para exibir na Home.</p>
+          </div>
+        </div>
+        <div class="home-carousel-upload-grid">
+          <div class="home-carousel-upload-slot" data-home-carousel-slot="1">
+            <label class="home-carousel-upload-preview" for="homeCarouselUpload1">
+              <img data-home-carousel-preview alt="Prévia da imagem 1 do carrossel" hidden>
+              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>Imagem 1</span>
+              </span>
+              <input id="homeCarouselUpload1" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 1 do carrossel" disabled>
+            </label>
+            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+          </div>
+          <div class="home-carousel-upload-slot" data-home-carousel-slot="2">
+            <label class="home-carousel-upload-preview" for="homeCarouselUpload2">
+              <img data-home-carousel-preview alt="Prévia da imagem 2 do carrossel" hidden>
+              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>Imagem 2</span>
+              </span>
+              <input id="homeCarouselUpload2" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 2 do carrossel" disabled>
+            </label>
+            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+          </div>
+          <div class="home-carousel-upload-slot" data-home-carousel-slot="3">
+            <label class="home-carousel-upload-preview" for="homeCarouselUpload3">
+              <img data-home-carousel-preview alt="Prévia da imagem 3 do carrossel" hidden>
+              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>Imagem 3</span>
+              </span>
+              <input id="homeCarouselUpload3" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 3 do carrossel" disabled>
+            </label>
+            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+          </div>
+          <div class="home-carousel-upload-slot" data-home-carousel-slot="4">
+            <label class="home-carousel-upload-preview" for="homeCarouselUpload4">
+              <img data-home-carousel-preview alt="Prévia da imagem 4 do carrossel" hidden>
+              <span class="home-carousel-upload-placeholder" data-home-carousel-placeholder>
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>Imagem 4</span>
+              </span>
+              <input id="homeCarouselUpload4" class="home-carousel-upload-input" data-home-carousel-upload type="file"
+                accept="image/png,image/jpeg,image/webp" aria-label="Imagem 4 do carrossel" disabled>
+            </label>
+            <button type="button" class="home-carousel-upload-remove" data-home-carousel-remove hidden disabled>Remover imagem</button>
+          </div>
+        </div>
+        <div class="home-carousel-upload-actions">
+          <p id="homeCarouselUploadStatus" class="home-carousel-upload-status" role="status" aria-live="polite"></p>
+          <button id="homeCarouselSaveButton" type="button" class="btn-primary rounded-md font-semibold" disabled>Salvar Carrossel</button>
+        </div>
+      </section>
       <section class="card rounded-xl shadow p-5 mb-5 anamnese-settings-card" aria-labelledby="anamneseSettingsTitle">
         <form id="anamneseSettingsForm" class="anamnese-settings-form">
           <div class="catalogo-agendamento-heading anamnese-settings-heading">
@@ -19418,7 +19641,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         <form id="dashboardServiceCardsForm">
           <div class="dashboard-service-list-header" aria-hidden="true">
             <span>Nome do Cartão</span>
-            <span>Serviço possui manutenção?</span>
+            <span>Serviço possui retorno?</span>
             <span>Exibir</span>
           </div>
           <div id="dashboardServiceCardList" class="dashboard-service-card-list"></div>
@@ -19495,7 +19718,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
                 class="p-2 rounded bg-[#1e1e1e] border border-rose-300 text-black">
             </label>
             <label class="flex flex-col gap-1 text-sm">Tipo
-              <input id="catalogoNomeTipo" type="text" maxlength="80" placeholder="Ex.: Aplicação" required
+              <input id="catalogoNomeTipo" type="text" maxlength="80" placeholder="Ex.: Atendimento" required
                 class="w-full p-2 rounded bg-[#1e1e1e] border border-rose-300 text-black">
             </label>
             <label class="flex flex-col gap-1 text-sm">Técnica
@@ -19637,7 +19860,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
               </select>
             </label>
             <label class="dashboard-service-switch">
-              <input data-card-maintenance type="checkbox" role="switch" aria-label="Serviço ${index + 1} possui manutenção" ${card.hasMaintenance ? "checked" : ""}>
+              <input data-card-maintenance type="checkbox" role="switch" aria-label="Serviço ${index + 1} possui retorno" ${card.hasMaintenance ? "checked" : ""}>
               <span class="dashboard-service-switch-track" aria-hidden="true"><span class="dashboard-service-switch-thumb"></span></span>
             </label>
             <label class="dashboard-service-switch">
@@ -19844,6 +20067,9 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       let requestedFaviconSource = null;
       let appLogoRenderRequest = 0;
       let settingsRequestId = 0;
+      let loadedVisualSettingsUserId = null;
+      let pendingVisualSettingsUserId = null;
+      let pendingVisualSettingsPromise = null;
       let settingsWriteQueue = Promise.resolve();
       let currentSettings = {
         theme: "original",
@@ -20174,6 +20400,7 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         if (visualFallback) visualFallback.hidden = Boolean(logo);
         if (appLogo) {
           appLogo.alt = `Logo ${settingsUserId ? appName || defaultAppName : productAppName}`;
+          appLogo.fetchPriority = "high";
           const source = logo || "Assets/logo.svg";
           const requestId = ++appLogoRenderRequest;
           if (appLogo.getAttribute("src") === source && appLogo.complete && appLogo.naturalWidth > 0) {
@@ -20245,11 +20472,14 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       syncSettingsForm(currentSettings);
       setSettingsFormEnabled(false);
 
-      window.addEventListener("studio-account-access", async event => {
+      function loadVisualSettingsForUser(userId, isManager) {
+        if (loadedVisualSettingsUserId === userId) return Promise.resolve();
+        if (pendingVisualSettingsUserId === userId && pendingVisualSettingsPromise) {
+          return pendingVisualSettingsPromise;
+        }
+
         const requestId = ++settingsRequestId;
-        settingsUserId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
-          ? event.detail.userId
-          : null;
+        settingsUserId = userId;
         logoInput.value = "";
         currentSettings = {
           theme: "original",
@@ -20262,27 +20492,65 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
         applySettings(currentSettings);
         syncSettingsForm(currentSettings);
         const appLogo = document.getElementById("studioAppLogo");
-        if (settingsUserId && appLogo) appLogo.style.visibility = "hidden";
-        if (!settingsUserId) {
+        if (appLogo) appLogo.style.visibility = "hidden";
+        setSettingsFormEnabled(false);
+
+        let loadPromise;
+        loadPromise = (async () => {
+          try {
+            await loadSettingsFromSupabase(userId, isManager, requestId);
+            if (requestId === settingsRequestId) loadedVisualSettingsUserId = userId;
+          } catch (error) {
+            if (requestId === settingsRequestId) {
+              if (appLogo) appLogo.style.visibility = "";
+              showSettingsError(error, "Não foi possível carregar a identidade visual do Supabase.", "Erro ao carregar");
+            }
+          } finally {
+            if (pendingVisualSettingsPromise === loadPromise) {
+              pendingVisualSettingsUserId = null;
+              pendingVisualSettingsPromise = null;
+            }
+            if (requestId === settingsRequestId) setSettingsFormEnabled(Boolean(settingsUserId));
+          }
+        })();
+        pendingVisualSettingsUserId = userId;
+        pendingVisualSettingsPromise = loadPromise;
+        return loadPromise;
+      }
+
+      window.addEventListener("studio-account-access", async event => {
+        const userId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
+          ? event.detail.userId
+          : null;
+        if (!userId) {
+          ++settingsRequestId;
+          settingsUserId = null;
+          loadedVisualSettingsUserId = null;
+          pendingVisualSettingsUserId = null;
+          pendingVisualSettingsPromise = null;
+          logoInput.value = "";
+          currentSettings = {
+            theme: "original",
+            accent: "",
+            logo: "",
+            logoPath: null,
+            logoContentType: null,
+            appName: defaultAppName
+          };
+          applySettings(currentSettings);
+          syncSettingsForm(currentSettings);
           setSettingsFormEnabled(false);
           return;
         }
 
-        setSettingsFormEnabled(false);
-        try {
-          await loadSettingsFromSupabase(
-            settingsUserId,
-            Boolean(event.detail?.isManager),
-            requestId
-          );
-        } catch (error) {
-          if (requestId === settingsRequestId) {
-            if (appLogo) appLogo.style.visibility = "";
-            showSettingsError(error, "Não foi possível carregar a identidade visual do Supabase.", "Erro ao carregar");
-          }
-        } finally {
-          if (requestId === settingsRequestId) setSettingsFormEnabled(Boolean(settingsUserId));
-        }
+        await loadVisualSettingsForUser(userId, Boolean(event.detail?.isManager));
+      });
+      window.addEventListener("studio-visual-settings-request", event => {
+        const userId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
+          ? event.detail.userId
+          : null;
+        if (!userId) return;
+        void loadVisualSettingsForUser(userId, Boolean(event.detail?.isManager));
       });
       document.getElementById("visualAppNameForm").addEventListener("submit", event => {
         event.preventDefault();
@@ -22100,10 +22368,10 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
 
           <div class="reports-detail-grid">
             <article class="reports-card reports-detail-card">
-              <div class="reports-card-heading"><div><h3>Aplicações E Retornos</h3><p>Atendimentos concluídos no período</p></div></div>
+              <div class="reports-card-heading"><div><h3>Atendimentos e Retornos</h3><p>Atendimentos concluídos no período</p></div></div>
               <div class="reports-return-stats">
-                <div><span>Aplicações</span><strong id="reportApplications">—</strong></div>
-                <div><span>Manutenções / retornos</span><strong id="reportReturns">—</strong></div>
+                <div><span>Atendimentos</span><strong id="reportApplications">—</strong></div>
+                <div><span>Retornos</span><strong id="reportReturns">—</strong></div>
                 <div><span>Clientes que retornaram</span><strong id="reportReturningClients">—</strong></div>
               </div>
               <div id="reportTopReturningClient" class="reports-top-returning"></div>
@@ -22644,8 +22912,8 @@ const financeiroData = {
     'Insumos': ['Compras de Insumos']
   },
   'Ganhos': {
-    'Cílios': ['Aplicação', 'Manutenção'],
-    'Sobrancelhas': ['Aplicação', 'Manutenção']
+    'Cílios': ['Atendimento', 'Retorno'],
+    'Sobrancelhas': ['Atendimento', 'Retorno']
   }
 };
 
@@ -22674,9 +22942,7 @@ async function registrarGanhoPorPresenca(evento, registrosConhecidos = null) {
   const familia = modalidade.includes("sobrancelha")
     ? "Sobrancelhas"
     : modalidade.includes("cilio") ? "Cílios" : "Cílios";
-  const nome = tecnica.includes("manutencao")
-    ? "Manutenção"
-    : tecnica.includes("aplicacao") ? "Aplicação" : "Aplicação";
+  const nome = tipoTecnicaAgendamento(tecnica) === "retorno" ? "Retorno" : "Atendimento";
   const valor = Number(evento.ValorProcedimento);
   const valorFinal = Number.isFinite(valor) && valor >= 0 ? valor : 0;
 
@@ -22706,7 +22972,7 @@ async function registrarGanhoPorPresenca(evento, registrosConhecidos = null) {
     Tipo: "Ganhos",
     Familia: familia,
     Nome: nome,
-    Descricao: `Presença: ${evento.Cliente} - ${tecnicaAgendamento(evento)}`,
+    Descricao: `Presença: ${evento.Cliente} - ${canonicalizarTipoProcedimento(tecnicaAgendamento(evento))}`,
     Valor: (Number.isFinite(valorFinal) ? valorFinal : 0).toFixed(2),
     MesRef: mesRef,
     Origem: "presenca_agendamento",
@@ -23570,17 +23836,17 @@ function renderizarRelatorios() {
   ]);
 
   const presencas = currentVisits.appointments;
-  const aplicacoes = presencas.filter(item => normalizarNomeCliente(tecnicaAgendamento(item)).includes("aplicacao"));
-  const manutencoes = presencas.filter(item => normalizarNomeCliente(tecnicaAgendamento(item)).includes("manutencao"));
+  const atendimentos = presencas.filter(item => tipoTecnicaAgendamento(tecnicaAgendamento(item)) === "atendimento");
+  const retornos = presencas.filter(item => tipoTecnicaAgendamento(tecnicaAgendamento(item)) === "retorno");
   const retornosPorCliente = new Map();
-  manutencoes.forEach(item => {
+  retornos.forEach(item => {
     const chave = normalizarNomeCliente(item.Cliente);
     const atual = retornosPorCliente.get(chave) || { nome: item.Cliente, total: 0 };
     atual.total++;
     retornosPorCliente.set(chave, atual);
   });
-  document.getElementById("reportApplications").textContent = String(aplicacoes.length);
-  document.getElementById("reportReturns").textContent = String(manutencoes.length);
+  document.getElementById("reportApplications").textContent = String(atendimentos.length);
+  document.getElementById("reportReturns").textContent = String(retornos.length);
   document.getElementById("reportReturningClients").textContent = String(retornosPorCliente.size);
   const top = [...retornosPorCliente.values()].sort((a, b) => b.total - a.total)[0];
   document.getElementById("reportTopReturningClient").textContent = top
@@ -23671,7 +23937,8 @@ function agruparDados(dados) {
   dados.forEach(item => {
     const tipo = item["Tipo"] || "Sem Tipo";
     const familia = item["Familia"] || "Sem Família";
-    const nome = item["Nome"] || "Sem Nome";
+    const nomeOriginal = item["Nome"] || "Sem Nome";
+    const nome = tipo === "Ganhos" ? canonicalizarTipoProcedimento(nomeOriginal) : nomeOriginal;
     const valor = parseFloat(item["Valor"]) || 0;
 
     if (!acumulador[tipo]) acumulador[tipo] = { total: 0, familias: {} };
@@ -23830,7 +24097,9 @@ function renderizarResumoDetalhado(dadosAgrupados, registros = []) {
         const ocorrencias = registros.filter(registro =>
           (registro.Tipo || "Sem Tipo") === tipoKey &&
           (registro.Familia || "Sem Família") === famKey &&
-          (registro.Nome || "Sem Nome") === nomeKey
+          (tipoKey === "Ganhos"
+            ? canonicalizarTipoProcedimento(registro.Nome || "Sem Nome")
+            : registro.Nome || "Sem Nome") === nomeKey
         );
         const detalhes = document.createElement("div");
         detalhes.hidden = true;
@@ -23939,6 +24208,10 @@ function renderizarTabelaRelatorio(dadosFiltrados) {
   keys.forEach(key => {
     const td = document.createElement("td");
     let valor = row[key];
+
+    if (key === "Nome" && row.Tipo === "Ganhos") {
+      valor = canonicalizarTipoProcedimento(valor);
+    }
 
     // 🔸 Formata DtRegistro → DD/MM (sem ano)
     if (key === "DtRegistro" && valor) {
@@ -25363,7 +25636,7 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
     const horaFormatada = dataHora.toLocaleTimeString("pt-BR", {
       hour: "2-digit", minute: "2-digit"
     });
-    const tecnica = [tecnicaAgendamento(item) || "Atendimento", item.Modalidade]
+    const tecnica = [canonicalizarTipoProcedimento(tecnicaAgendamento(item) || "Atendimento"), item.Modalidade]
       .filter(Boolean)
       .map(escaparTexto)
       .join(" · ");
@@ -25405,7 +25678,7 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
       });
       const procedimentoProximo = [
         item.Modalidade,
-        tecnicaAgendamento(item) || "Atendimento",
+        canonicalizarTipoProcedimento(tecnicaAgendamento(item) || "Atendimento"),
         item.Tipo
       ].filter(Boolean).map(escaparTexto).join(" · ");
       return `<span class="cliente-proximo-item">${dataProximo} · ${horaProximo} · ${procedimentoProximo}</span>`;
@@ -26598,20 +26871,44 @@ function configurarCarrosselHome() {
   let proximaImagem = document.getElementById("homeCarouselNextImage");
   if (!carrossel || !imagemAtual || !proximaImagem) return;
 
-  const imagens = ["1.png", "2.png", "3.png", "4.png"];
+  let imagens = [];
   const botaoCompartilhar = document.getElementById("homeCarouselShare");
   const dialogoCompartilhar = document.getElementById("homeShareDialog");
   const formularioCompartilhar = document.getElementById("homeShareForm");
   const selecionarTodas = document.getElementById("homeShareAll");
   const statusCompartilhar = document.getElementById("homeShareStatus");
   const botaoEnviar = document.getElementById("homeShareSubmit");
-  const opcoesCompartilhar = [...document.querySelectorAll('input[name="homeShareImage"]')];
+  let opcoesCompartilhar = [];
+  const opcoesCompartilhamento = document.getElementById("homeShareOptions");
+  const cartaoCarrossel = document.getElementById("homeCarouselCard");
+  const gradeCarrossel = carrossel.closest(".home-feature-grid");
+  const statusUploads = document.getElementById("homeCarouselUploadStatus");
+  const botaoSalvarCarrossel = document.getElementById("homeCarouselSaveButton");
+  const uploadInputs = [...document.querySelectorAll("[data-home-carousel-upload]")];
+  const botoesRemover = [...document.querySelectorAll("[data-home-carousel-remove]")];
+  const bucketCarrossel = "studio-home-carousel";
+  const tamanhoMaximoImagem = 5 * 1024 * 1024;
+  const tiposImagemPermitidos = new Set(["image/png", "image/jpeg", "image/webp"]);
+  let usuarioCarrosselId = null;
+  let requisicaoCarrosselId = 0;
+  let urlsImagensCarrossel = [];
+  let slidesSalvos = [];
+  const rascunhosCarrossel = new Map();
+  const vagasParaRemover = new Set();
+  let imagensCarregadas = false;
+  let carregandoImagensCarrossel = false;
   let indiceAtual = 0;
   let temporizador;
   let transicionando = false;
   let inicioArraste;
+  let temporizadorFinalizacao;
+  let animacoesAtivas = [];
+  let idTransicao = 0;
+  let carregamentoImagemPendente;
+  let erroImagemPendente;
 
   botaoCompartilhar?.addEventListener("click", () => {
+    if (!imagens.length) return;
     if (!dialogoCompartilhar?.showModal) {
       alert("Este navegador não permite abrir a seleção de imagens.");
       return;
@@ -26637,12 +26934,6 @@ function configurarCarrosselHome() {
     });
   });
 
-  opcoesCompartilhar.forEach(opcao => {
-    opcao.addEventListener("change", () => {
-      selecionarTodas.checked = opcoesCompartilhar.every(item => item.checked);
-    });
-  });
-
   formularioCompartilhar?.addEventListener("submit", async event => {
     event.preventDefault();
     const selecionadas = opcoesCompartilhar.filter(opcao => opcao.checked);
@@ -26658,13 +26949,22 @@ function configurarCarrosselHome() {
     botaoEnviar.disabled = true;
     statusCompartilhar.textContent = "Preparando imagens...";
     try {
+      const usuarioId = usuarioCarrosselId;
+      if (!usuarioId) throw new Error("Entre na sua conta para compartilhar estas imagens.");
       const arquivos = await Promise.all(selecionadas.map(async opcao => {
-        const resposta = await fetch(`Assets/Carrossel/${opcao.value}`);
-        if (!resposta.ok) {
-          throw new Error(`Não foi possível carregar a imagem ${opcao.value}.`);
-        }
-        return new File([await resposta.blob()], opcao.value, { type: "image/png" });
+        const slide = imagens.find(imagem => String(imagem.slot) === opcao.value);
+        if (!slide) throw new Error(`A imagem ${opcao.value} não está mais disponível.`);
+        const { data, error } = await supabaseClient.storage
+          .from(bucketCarrossel)
+          .download(`${usuarioId}/${slide.slot}`);
+        if (error) throw error;
+        const contentType = data.type || "image/jpeg";
+        const extensao = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
+        return new File([data], `imagem-${slide.slot}.${extensao}`, { type: contentType });
       }));
+      if (usuarioCarrosselId !== usuarioId) {
+        throw new Error("A conta mudou. Abra novamente a seleção de imagens.");
+      }
       const dadosCompartilhamento = {
         files: arquivos,
         title: "Imagens do Studio Sa Lopes",
@@ -26688,27 +26988,47 @@ function configurarCarrosselHome() {
     }
   });
 
+  function cancelarTransicao() {
+    idTransicao += 1;
+    if (temporizadorFinalizacao !== undefined) {
+      window.clearTimeout(temporizadorFinalizacao);
+      temporizadorFinalizacao = undefined;
+    }
+    if (carregamentoImagemPendente) {
+      proximaImagem.removeEventListener("load", carregamentoImagemPendente);
+      carregamentoImagemPendente = undefined;
+    }
+    if (erroImagemPendente) {
+      proximaImagem.removeEventListener("error", erroImagemPendente);
+      erroImagemPendente = undefined;
+    }
+    animacoesAtivas.forEach(animacao => animacao.cancel());
+    animacoesAtivas = [];
+    transicionando = false;
+  }
+
   function mostrarImagem(indice, direcao) {
-    if (transicionando) return;
+    if (transicionando || imagens.length < 2) return;
 
     const proximoIndice = (indice + imagens.length) % imagens.length;
+    const transicaoAtual = ++idTransicao;
     transicionando = true;
-    proximaImagem.src = `Assets/Carrossel/${imagens[proximoIndice]}`;
-    proximaImagem.alt = `Imagem ${proximoIndice + 1} de ${imagens.length} do Studio Sa Lopes`;
+    proximaImagem.alt = `Imagem ${proximoIndice + 1} de ${imagens.length}`;
     proximaImagem.setAttribute("aria-hidden", "false");
+    let animacaoIniciada = false;
 
-    let temporizadorFinalizacao;
-    let animacoes;
     const finalizarTransicao = () => {
-      if (!transicionando) return;
+      if (!transicionando || transicaoAtual !== idTransicao) return;
       window.clearTimeout(temporizadorFinalizacao);
+      temporizadorFinalizacao = undefined;
       imagemAtual.classList.add("is-inactive");
       imagemAtual.setAttribute("aria-hidden", "true");
       imagemAtual.style.zIndex = "";
       proximaImagem.classList.remove("is-inactive");
       proximaImagem.setAttribute("aria-hidden", "false");
       proximaImagem.style.zIndex = "";
-      animacoes?.forEach(animacao => animacao.cancel());
+      animacoesAtivas.forEach(animacao => animacao.cancel());
+      animacoesAtivas = [];
       imagemAtual = proximaImagem;
       proximaImagem = imagemAtual === document.getElementById("homeCarouselImage")
         ? document.getElementById("homeCarouselNextImage")
@@ -26718,6 +27038,10 @@ function configurarCarrosselHome() {
     };
 
     const iniciarTransicao = () => {
+      if (animacaoIniciada || transicaoAtual !== idTransicao) return;
+      animacaoIniciada = true;
+      carregamentoImagemPendente = undefined;
+      erroImagemPendente = undefined;
       proximaImagem.classList.remove("is-inactive");
       imagemAtual.style.zIndex = "0";
       proximaImagem.style.zIndex = "1";
@@ -26730,7 +27054,7 @@ function configurarCarrosselHome() {
         fill: "both"
       };
 
-      animacoes = [
+      animacoesAtivas = [
         proximaImagem.animate([
           { transform: `translate3d(${deslocamentoEntrada}%, 0, 0)` },
           { transform: "translate3d(0, 0, 0)" }
@@ -26741,21 +27065,30 @@ function configurarCarrosselHome() {
         ], opcoesAnimacao)
       ];
 
-      Promise.all(animacoes.map(animacao => animacao.finished))
+      Promise.all(animacoesAtivas.map(animacao => animacao.finished))
         .then(finalizarTransicao)
         .catch(error => {
-          if (!transicionando) return;
+          if (!transicionando || transicaoAtual !== idTransicao) return;
           console.error("Não foi possível concluir a transição do carrossel:", error);
           finalizarTransicao();
         });
       temporizadorFinalizacao = window.setTimeout(finalizarTransicao, duracao + 300);
     };
 
-    proximaImagem.addEventListener("load", iniciarTransicao, { once: true });
-    proximaImagem.addEventListener("error", () => {
+    carregamentoImagemPendente = iniciarTransicao;
+    erroImagemPendente = () => {
+      if (transicaoAtual !== idTransicao) return;
+      carregamentoImagemPendente = undefined;
+      erroImagemPendente = undefined;
       transicionando = false;
-      console.error(`Não foi possível carregar a imagem ${imagens[proximoIndice]} do carrossel.`);
-    }, { once: true });
+      console.error(`Não foi possível carregar a imagem ${imagens[proximoIndice]?.slot || proximoIndice + 1} do carrossel.`);
+    };
+    proximaImagem.addEventListener("load", carregamentoImagemPendente, { once: true });
+    proximaImagem.addEventListener("error", erroImagemPendente, { once: true });
+    proximaImagem.src = imagens[proximoIndice].url;
+    if (proximaImagem.complete && proximaImagem.naturalWidth > 0) {
+      window.requestAnimationFrame(iniciarTransicao);
+    }
   }
 
   function pararRotacao() {
@@ -26765,7 +27098,7 @@ function configurarCarrosselHome() {
 
   function iniciarRotacao() {
     pararRotacao();
-    if (document.hidden) return;
+    if (document.hidden || imagens.length < 2) return;
     temporizador = window.setInterval(() => {
       mostrarImagem(indiceAtual + 1, 1);
     }, 10000);
@@ -26800,6 +27133,312 @@ function configurarCarrosselHome() {
   carrossel.addEventListener("lostpointercapture", cancelarArraste);
   document.addEventListener("visibilitychange", iniciarRotacao);
 
+  function definirStatusUpload(mensagem, erro = false) {
+    if (!statusUploads) return;
+    statusUploads.textContent = mensagem;
+    statusUploads.dataset.error = String(erro);
+  }
+
+  function definirControlesUploadDesabilitados(desabilitados) {
+    uploadInputs.forEach(input => {
+      input.disabled = desabilitados || !usuarioCarrosselId;
+    });
+    botoesRemover.forEach(botao => {
+      botao.disabled = desabilitados || !usuarioCarrosselId;
+    });
+    botaoSalvarCarrossel.disabled = desabilitados
+      || !usuarioCarrosselId
+      || (!rascunhosCarrossel.size && !vagasParaRemover.size);
+  }
+
+  function renderizarVagasCarrossel(slides) {
+    const imagensPorVaga = new Map(slides.map(slide => [slide.slot, slide]));
+    document.querySelectorAll("[data-home-carousel-slot]").forEach(vaga => {
+      const numero = Number(vaga.dataset.homeCarouselSlot);
+      const slide = vagasParaRemover.has(numero)
+        ? null
+        : rascunhosCarrossel.get(numero) || imagensPorVaga.get(numero);
+      const imagem = vaga.querySelector("[data-home-carousel-preview]");
+      const placeholder = vaga.querySelector("[data-home-carousel-placeholder]");
+      const botaoRemover = vaga.querySelector("[data-home-carousel-remove]");
+      if (slide) {
+        imagem.src = slide.url;
+        imagem.hidden = false;
+        placeholder.hidden = true;
+        botaoRemover.hidden = false;
+        botaoRemover.setAttribute("aria-label", `Remover imagem ${numero} do carrossel`);
+      } else {
+        imagem.removeAttribute("src");
+        imagem.hidden = true;
+        placeholder.hidden = false;
+        botaoRemover.hidden = true;
+      }
+    });
+  }
+
+  function atualizarOpcoesCompartilhamento() {
+    const selecionarTodasLabel = selecionarTodas?.closest("label");
+    if (!opcoesCompartilhamento || !selecionarTodasLabel) return;
+    selecionarTodasLabel.remove();
+    opcoesCompartilhamento.replaceChildren(selecionarTodasLabel);
+    opcoesCompartilhar = [];
+    imagens.forEach(slide => {
+      const label = document.createElement("label");
+      const opcao = document.createElement("input");
+      opcao.type = "checkbox";
+      opcao.name = "homeShareImage";
+      opcao.value = String(slide.slot);
+      opcao.addEventListener("change", () => {
+        selecionarTodas.checked = opcoesCompartilhar.length > 0
+          && opcoesCompartilhar.every(item => item.checked);
+      });
+      label.append(opcao, document.createTextNode(` Imagem ${slide.slot}`));
+      opcoesCompartilhamento.append(label);
+      opcoesCompartilhar.push(opcao);
+    });
+    selecionarTodas.checked = false;
+  }
+
+  function definirImagensCarrossel(slides) {
+    pararRotacao();
+    cancelarTransicao();
+    const urlsAnteriores = urlsImagensCarrossel;
+    urlsImagensCarrossel = slides.map(slide => slide.url);
+    slidesSalvos = slides;
+    imagens = slides;
+    indiceAtual = 0;
+    imagensCarregadas = true;
+    cartaoCarrossel.hidden = imagens.length === 0;
+    gradeCarrossel?.classList.toggle("has-carousel", imagens.length > 0);
+
+    imagemAtual = document.getElementById("homeCarouselImage");
+    proximaImagem = document.getElementById("homeCarouselNextImage");
+    imagemAtual.classList.remove("is-inactive");
+    imagemAtual.setAttribute("aria-hidden", "false");
+    imagemAtual.style.zIndex = "";
+    proximaImagem.classList.add("is-inactive");
+    proximaImagem.setAttribute("aria-hidden", "true");
+    proximaImagem.style.zIndex = "";
+    if (imagens.length) {
+      imagemAtual.src = imagens[0].url;
+      imagemAtual.alt = `Imagem 1 de ${imagens.length}`;
+      proximaImagem.src = imagens[imagens.length > 1 ? 1 : 0].url;
+      proximaImagem.alt = "";
+    } else {
+      imagemAtual.removeAttribute("src");
+      imagemAtual.alt = "";
+      proximaImagem.removeAttribute("src");
+      proximaImagem.alt = "";
+    }
+
+    renderizarVagasCarrossel(imagens);
+    atualizarOpcoesCompartilhamento();
+    const urlsAtuais = new Set(urlsImagensCarrossel);
+    urlsAnteriores
+      .filter(url => !urlsAtuais.has(url))
+      .forEach(url => URL.revokeObjectURL(url));
+    iniciarRotacao();
+  }
+
+  async function carregarImagensCarrossel(userId, requestId) {
+    const storage = supabaseClient.storage.from(bucketCarrossel);
+    const { data: arquivos, error: erroLista } = await storage.list(userId, {
+      limit: 4,
+      sortBy: { column: "name", order: "asc" }
+    });
+    if (erroLista) throw erroLista;
+
+    const vagas = [...new Set((arquivos || [])
+      .map(arquivo => Number(arquivo.name))
+      .filter(numero => Number.isInteger(numero) && numero >= 1 && numero <= 4))]
+      .sort((a, b) => a - b);
+    const imagensBaixadas = await Promise.all(vagas.map(async slot => {
+      const { data, error } = await storage.download(`${userId}/${slot}`);
+      if (error) throw error;
+      if (!data) throw new Error(`O Supabase não retornou a imagem ${slot} do carrossel.`);
+      return { slot, blob: data };
+    }));
+    const slides = imagensBaixadas.map(({ slot, blob }) => ({
+      slot,
+      url: URL.createObjectURL(blob)
+    }));
+
+    if (requestId !== requisicaoCarrosselId || usuarioCarrosselId !== userId) {
+      slides.forEach(slide => URL.revokeObjectURL(slide.url));
+      return;
+    }
+    definirImagensCarrossel(slides);
+  }
+
+  uploadInputs.forEach(input => {
+    input.addEventListener("change", event => {
+      const arquivo = event.currentTarget.files?.[0];
+      const userId = usuarioCarrosselId;
+      const vaga = Number(input.closest("[data-home-carousel-slot]")?.dataset.homeCarouselSlot);
+      if (!arquivo || !userId) return;
+
+      if (!tiposImagemPermitidos.has(arquivo.type)) {
+        definirStatusUpload("Selecione uma imagem PNG, JPG ou WEBP.", true);
+        input.value = "";
+        return;
+      }
+      if (!arquivo.size || arquivo.size > tamanhoMaximoImagem) {
+        definirStatusUpload("A imagem deve ter até 5 MB.", true);
+        input.value = "";
+        return;
+      }
+
+      const rascunhoAnterior = rascunhosCarrossel.get(vaga);
+      if (rascunhoAnterior) URL.revokeObjectURL(rascunhoAnterior.url);
+      rascunhosCarrossel.set(vaga, {
+        file: arquivo,
+        url: URL.createObjectURL(arquivo)
+      });
+      vagasParaRemover.delete(vaga);
+      renderizarVagasCarrossel(slidesSalvos);
+      definirControlesUploadDesabilitados(false);
+      definirStatusUpload(`Imagem ${vaga} selecionada. Clique em Salvar Carrossel para aplicar.`);
+      input.value = "";
+    });
+  });
+
+  botoesRemover.forEach(botao => {
+    botao.addEventListener("click", () => {
+      const vaga = Number(botao.closest("[data-home-carousel-slot]")?.dataset.homeCarouselSlot);
+      if (!usuarioCarrosselId) return;
+      const rascunho = rascunhosCarrossel.get(vaga);
+      const imagemSalva = slidesSalvos.some(slide => slide.slot === vaga);
+      if (rascunho) URL.revokeObjectURL(rascunho.url);
+      rascunhosCarrossel.delete(vaga);
+      if (imagemSalva) {
+        vagasParaRemover.add(vaga);
+      } else {
+        vagasParaRemover.delete(vaga);
+      }
+      renderizarVagasCarrossel(slidesSalvos);
+      definirControlesUploadDesabilitados(false);
+      definirStatusUpload(imagemSalva
+        ? `A remoção da imagem ${vaga} será aplicada ao salvar.`
+        : `Imagem ${vaga} removida da seleção.`);
+    });
+  });
+
+  async function salvarCarrossel() {
+    const userId = usuarioCarrosselId;
+    const requestId = requisicaoCarrosselId;
+    if (!userId || (!rascunhosCarrossel.size && !vagasParaRemover.size)) return;
+
+    definirControlesUploadDesabilitados(true);
+    definirStatusUpload("Salvando carrossel...");
+    const falhas = [];
+    try {
+      for (const [vaga, rascunho] of [...rascunhosCarrossel]) {
+        if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+        try {
+          const { error } = await supabaseClient.storage
+            .from(bucketCarrossel)
+            .upload(`${userId}/${vaga}`, rascunho.file, {
+              cacheControl: "3600",
+              contentType: rascunho.file.type,
+              upsert: true
+            });
+          if (error) throw error;
+          if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+          rascunhosCarrossel.delete(vaga);
+          vagasParaRemover.delete(vaga);
+          slidesSalvos = [
+            ...slidesSalvos.filter(slide => slide.slot !== vaga),
+            { slot: vaga, url: rascunho.url }
+          ].sort((a, b) => a.slot - b.slot);
+          urlsImagensCarrossel.push(rascunho.url);
+        } catch (error) {
+          console.error(`Não foi possível salvar a imagem ${vaga} do carrossel:`, error);
+          falhas.push(`Imagem ${vaga}: ${error.message || "erro desconhecido"}`);
+        }
+      }
+
+      for (const vaga of [...vagasParaRemover]) {
+        if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+        try {
+          const { error } = await supabaseClient.storage
+            .from(bucketCarrossel)
+            .remove([`${userId}/${vaga}`]);
+          if (error) throw error;
+          if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+          vagasParaRemover.delete(vaga);
+          slidesSalvos = slidesSalvos.filter(slide => slide.slot !== vaga);
+        } catch (error) {
+          console.error(`Não foi possível remover a imagem ${vaga} do carrossel:`, error);
+          falhas.push(`Imagem ${vaga}: ${error.message || "erro desconhecido"}`);
+        }
+      }
+
+      if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+      definirImagensCarrossel(slidesSalvos);
+      definirStatusUpload(falhas.length
+        ? `Algumas alterações não foram salvas: ${falhas.join("; ")}`
+        : "Carrossel salvo com sucesso.", falhas.length > 0);
+    } finally {
+      if (usuarioCarrosselId === userId && requestId === requisicaoCarrosselId) {
+        definirControlesUploadDesabilitados(false);
+      }
+    }
+  }
+
+  botaoSalvarCarrossel.addEventListener("click", () => {
+    void salvarCarrossel().catch(error => {
+      console.error("Não foi possível salvar o carrossel:", error);
+      definirStatusUpload(`Não foi possível salvar o carrossel: ${error.message || "erro desconhecido"}`, true);
+      definirControlesUploadDesabilitados(false);
+    });
+  });
+
+  window.addEventListener("studio-account-access", event => {
+    const userId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
+      ? event.detail.userId
+      : null;
+    if (userId === usuarioCarrosselId
+      && (userId === null
+        || imagensCarregadas
+        || carregandoImagensCarrossel
+        || rascunhosCarrossel.size
+        || vagasParaRemover.size)) return;
+    const requestId = ++requisicaoCarrosselId;
+    carregandoImagensCarrossel = false;
+    usuarioCarrosselId = userId;
+    rascunhosCarrossel.forEach(rascunho => URL.revokeObjectURL(rascunho.url));
+    rascunhosCarrossel.clear();
+    vagasParaRemover.clear();
+    definirImagensCarrossel([]);
+    imagensCarregadas = false;
+    uploadInputs.forEach(input => {
+      input.value = "";
+    });
+    definirControlesUploadDesabilitados(!userId);
+    definirStatusUpload(userId ? "Carregando imagens do Supabase..." : "");
+    if (!userId) return;
+
+    carregandoImagensCarrossel = true;
+    definirControlesUploadDesabilitados(true);
+    void carregarImagensCarrossel(userId, requestId)
+      .then(() => {
+        if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+        definirStatusUpload("");
+      })
+      .catch(error => {
+        if (usuarioCarrosselId !== userId || requestId !== requisicaoCarrosselId) return;
+        console.error("Não foi possível carregar as imagens privadas do carrossel:", error);
+        definirStatusUpload(`Não foi possível carregar as imagens: ${error.message || "erro desconhecido"}`, true);
+      })
+      .finally(() => {
+        if (usuarioCarrosselId === userId && requestId === requisicaoCarrosselId) {
+          carregandoImagensCarrossel = false;
+          definirControlesUploadDesabilitados(false);
+        }
+      });
+  });
+
+  definirControlesUploadDesabilitados(true);
   iniciarRotacao();
 }
 
@@ -26841,7 +27480,7 @@ function renderizarProximosAgendamentos(eventos) {
     const cliente = escaparHtml(formatarNomeClienteAgenda(nomeExibicao));
     const sinalPago = valorEmCentavos(evento.ValorSinal) > 0;
     const modalidade = evento.Modalidade ? `${evento.Modalidade} · ` : "";
-    const tecnica = escaparHtml(`${modalidade}${tecnicaAgendamento(evento) || "Atendimento"}${evento.Tipo ? ` · ${evento.Tipo}` : ""}`);
+    const tecnica = escaparHtml(`${modalidade}${canonicalizarTipoProcedimento(tecnicaAgendamento(evento) || "Atendimento")}${evento.Tipo ? ` · ${evento.Tipo}` : ""}`);
     const statusPagamento = sinalPago
       ? '<span class="upcoming-payment-status is-paid" role="img" aria-label="Sinal pago" title="Sinal pago">SINAL ✓</span>'
       : '<span class="upcoming-payment-status is-unpaid" role="img" aria-label="Sinal não pago" title="Sinal não pago">SINAL X</span>';
@@ -26920,10 +27559,13 @@ function validarCatalogoAgendamentos(catalogo) {
 
   const normalizado = catalogo.map(modalidade => ({
     nome: modalidade.nome,
-    tipos: Array.isArray(modalidade.tipos) ? [...modalidade.tipos] : ["Aplicação", "Manutenção"],
+    tipos: [...new Set(
+      (Array.isArray(modalidade.tipos) ? modalidade.tipos : ["Atendimento", "Retorno"])
+        .map(canonicalizarTipoProcedimento)
+    )],
     procedimentos: modalidade.procedimentos.map(procedimento => ({
       ...procedimento,
-      tipo: procedimento.tipo || (modalidade.tipos?.[0] || "Aplicação")
+      tipo: canonicalizarTipoProcedimento(procedimento.tipo || modalidade.tipos?.[0] || "Atendimento")
     }))
   }));
   normalizado.forEach(modalidade => {
@@ -27046,6 +27688,7 @@ function renderizarTiposAgendamento(valorSelecionado = "", manterTipoDesconhecid
   const modalidade = document.getElementById("agendamentoModalidade")?.value || "";
   const select = document.getElementById("agendamentoProcedimento");
   if (!select) return;
+  const tipoSelecionado = canonicalizarTipoProcedimento(valorSelecionado);
   const modalidadeCatalogo = catalogoAgendamentos.find(item => item.nome === modalidade);
   const tiposComTecnicas = new Set(
     (modalidadeCatalogo?.procedimentos || []).map(procedimento => procedimento.tipo).filter(Boolean)
@@ -27055,10 +27698,10 @@ function renderizarTiposAgendamento(valorSelecionado = "", manterTipoDesconhecid
   tipos.forEach(tipo => {
     select.add(new Option(tipo, tipo));
   });
-  if (manterTipoDesconhecido && valorSelecionado && !tipos.includes(valorSelecionado)) {
-    select.add(new Option(valorSelecionado, valorSelecionado));
+  if (manterTipoDesconhecido && tipoSelecionado && !tipos.includes(tipoSelecionado)) {
+    select.add(new Option(tipoSelecionado, tipoSelecionado));
   }
-  select.value = valorSelecionado || "";
+  select.value = tipoSelecionado || "";
 }
 
 function renderizarTecnicasAgendamento(valorSelecionado = "", manterTecnicaDesconhecida = false) {
@@ -27738,19 +28381,19 @@ function renderizarCardsServicosDashboard(containerId, eventos, indisponivel = f
     );
     const temPresenca = evento =>
       String(evento.Presenca || "").trim().toLowerCase() === "sim";
-    const aplicacoes = eventosServico.filter(evento =>
-      normalizarTextoCardServico(tecnicaAgendamento(evento)) === "aplicacao"
+    const atendimentos = eventosServico.filter(evento =>
+      tipoTecnicaAgendamento(tecnicaAgendamento(evento)) === "atendimento"
     );
-    const manutencoes = eventosServico.filter(evento =>
-      normalizarTextoCardServico(tecnicaAgendamento(evento)) === "manutencao"
+    const retornos = eventosServico.filter(evento =>
+      tipoTecnicaAgendamento(tecnicaAgendamento(evento)) === "retorno"
     );
-    const aplicacoesDetalhe = indisponivel
-      ? "Aplicações: -"
-      : `Aplicações: ${aplicacoes.filter(temPresenca).length}/${aplicacoes.length}`;
-    const manutencoesDetalhe = card.hasMaintenance
+    const atendimentosDetalhe = indisponivel
+      ? "Atendimentos: -"
+      : `Atendimentos: ${atendimentos.filter(temPresenca).length}/${atendimentos.length}`;
+    const retornosDetalhe = card.hasMaintenance
       ? `<div class="metric-detail">${indisponivel
-        ? "Manutenções: -"
-        : `Manutenções: ${manutencoes.filter(temPresenca).length}/${manutencoes.length}`}</div>`
+        ? "Retornos: -"
+        : `Retornos: ${retornos.filter(temPresenca).length}/${retornos.length}`}</div>`
       : "";
     const iconClass = nomeNormalizado.includes("cilio")
       ? "fa-eye"
@@ -27767,8 +28410,8 @@ function renderizarCardsServicosDashboard(containerId, eventos, indisponivel = f
           <span class="titulo-card">${escaparTextoCardServico(card.modality)}</span>
         </div>
         <div class="home-metric-details">
-          <div class="metric-detail">${aplicacoesDetalhe}</div>
-          ${manutencoesDetalhe}
+          <div class="metric-detail">${atendimentosDetalhe}</div>
+          ${retornosDetalhe}
         </div>
       </div>
     `;
@@ -27971,7 +28614,7 @@ async function renderAgendaCalendar() {
     eventos = deduplicarAgendamentos(data)
       .map(e => ({
         id: `${e.Data}-${e.Hora}-${e.Cliente}`,
-        title: `${e.Cliente} - ${tecnicaAgendamento(e)}`,
+        title: `${e.Cliente} - ${canonicalizarTipoProcedimento(tecnicaAgendamento(e))}`,
         start: `${e.Data}T${e.Hora || "00:00"}`,
         color: e.AtendimentoFinalizado === 'Sim' ? '#07864d' : '#6b7280',
         textColor: "#ffffff",
@@ -28417,6 +29060,13 @@ document.addEventListener("DOMContentLoaded", () => {
         session.user.email?.split("@")[0] ||
         (data.isManager ? "Gestora" : "Cliente")
       );
+      window.dispatchEvent(new CustomEvent("studio-visual-settings-request", {
+        detail: {
+          isManager: Boolean(data.isManager),
+          hasAppAccess: true,
+          userId: session.user.id
+        }
+      }));
       studioLoginScreen.classList.add("hidden");
       studioLoginScreen.setAttribute("aria-hidden", "true");
       if (!studioCatalogSetupStarted) {
@@ -30400,7 +31050,7 @@ document.addEventListener("DOMContentLoaded", () => {
       modality.procedimentos.map(procedure => {
         const label = [modality.nome, procedure.tipo, procedure.nome].filter(Boolean).join(" · ");
         return { label, value: label, type: procedure.tipo };
-      }).filter(procedure => String(procedure.type || "").trim().toLowerCase() !== "manutenção")
+      }).filter(procedure => canonicalizarTipoProcedimento(procedure.type) !== "Retorno")
     );
 
     if (!editingContact) {
@@ -30419,7 +31069,8 @@ document.addEventListener("DOMContentLoaded", () => {
     serviceSelect.replaceChildren(new Option(placeholder, ""));
     services.forEach(service => serviceSelect.add(new Option(service.label, service.value)));
 
-    if (selectedValue && !/·\s*manutenção\s*·/i.test(selectedValue) &&
+    if (selectedValue &&
+      !selectedValue.split("·").some(part => canonicalizarTipoProcedimento(part) === "Retorno") &&
       !services.some(service => service.value === selectedValue)) {
       serviceSelect.add(new Option(selectedValue, selectedValue));
     }
@@ -31086,8 +31737,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const hasWhatsAppPhone = !/[a-z@]/i.test(contactValue) && contactDigits.length >= 10 && contactDigits.length <= 15;
       const serviceLabel = String(contact.service || "—")
         .split("·")
-        .map(part => part.trim())
-        .filter(part => !/^Aplicação$/i.test(part))
+        .map(canonicalizarTipoProcedimento)
+        .filter(part => part !== "Atendimento")
         .join(" · ")
         .replaceAll("Extensão", "Ext.") || "—";
       const statusKey = String(contact.status || "Novo contato").trim().toLowerCase();
