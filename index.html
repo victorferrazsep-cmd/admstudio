@@ -16099,6 +16099,12 @@ body.flex.h-screen > main {
   text-align: center;
 }
 
+@media (max-width: 1024px), (pointer: coarse) {
+  .app-footer {
+    display: none !important;
+  }
+}
+
 @media (max-width: 1024px) {
   body.flex.h-screen > main {
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
@@ -18103,9 +18109,6 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
     overflow: visible;
   }
 
-  .app-footer {
-    display: none !important;
-  }
 }
 
 #homePage > .home-brand-header > .page-notification-icon {
