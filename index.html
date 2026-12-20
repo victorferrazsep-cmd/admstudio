@@ -17817,19 +17817,26 @@ body[data-visual-theme] #modalCatalogoAgendamentosContent {
 
   body.flex.h-screen > main {
     box-sizing: border-box;
+    display: block;
     height: 100dvh;
     min-height: 0 !important;
     max-height: 100dvh;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   body.flex.h-screen > main > .page:not(.hidden) {
-    flex: 1 1 0;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    height: auto;
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
+  }
+
+  .app-footer {
+    margin-top: 0;
   }
 }
 
@@ -19773,6 +19780,15 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
     <script>
     (() => {
       const storageKey = "admstudio-visual-settings";
+      const settingsTable = "studio_visual_settings";
+      const logoBucket = "studio-brand-assets";
+      const maxLogoSize = 2 * 1024 * 1024;
+      const logoMimeTypes = new Set([
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/svg+xml"
+      ]);
       const defaultAppName = "Studio Sa Lopes ✨";
       const defaultFavicon = "Assets/logo.png";
       const productAppName = "ADM Studio";
@@ -19813,6 +19829,16 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       let faviconRenderRequest = 0;
       let requestedFaviconSource = null;
       let appLogoRenderRequest = 0;
+      let settingsRequestId = 0;
+      let settingsWriteQueue = Promise.resolve();
+      let currentSettings = {
+        theme: "original",
+        accent: "",
+        logo: "",
+        logoPath: null,
+        logoContentType: null,
+        appName: defaultAppName
+      };
 
       function colorChannels(hex) {
         const match = /^#([\da-f]{6})$/i.exec(hex);
@@ -19848,30 +19874,250 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
       }
 
       function loadSettings() {
+        return { ...currentSettings };
+      }
+
+      function normalizeSettings(saved) {
+        return {
+          theme: themes[saved?.theme] ? saved.theme : "original",
+          accent: accentColors.has(saved?.accent) ? saved.accent : "",
+          logo: "",
+          logoPath: typeof saved?.logo_path === "string" ? saved.logo_path : null,
+          logoContentType: logoMimeTypes.has(saved?.logo_content_type)
+            ? saved.logo_content_type
+            : null,
+          appName: typeof saved?.app_name === "string" && saved.app_name.trim()
+            ? saved.app_name.trim()
+            : defaultAppName
+        };
+      }
+
+      function readLegacySettings(userId, isManager) {
         try {
-          const scopedValue = settingsUserId
-            ? localStorage.getItem(`${storageKey}:${settingsUserId}`)
-            : null;
-          const saved = JSON.parse(scopedValue || "null");
+          const scopedKey = `${storageKey}:${userId}`;
+          const legacyValue = localStorage.getItem(scopedKey)
+            ?? (isManager ? localStorage.getItem(storageKey) : null);
+          if (legacyValue === null) return null;
+          const saved = JSON.parse(legacyValue);
           return {
             theme: themes[saved?.theme] ? saved.theme : "original",
             accent: accentColors.has(saved?.accent) ? saved.accent : "",
             logo: typeof saved?.logo === "string" ? saved.logo : "",
             appName: typeof saved?.appName === "string" && saved.appName.trim()
               ? saved.appName.trim()
-              : defaultAppName
+              : defaultAppName,
+            scopedKey,
+            removeLegacyKey: isManager
           };
-        } catch {
-          return {
-            theme: "original",
-            accent: "",
-            logo: "",
-            appName: defaultAppName
-          };
+        } catch (error) {
+          console.error("Could not read the previous visual settings for migration.", error);
+          return null;
         }
       }
 
-      function renderFavicon(logo) {
+      function clearLegacySettings(legacy) {
+        try {
+          localStorage.removeItem(legacy.scopedKey);
+          if (legacy.removeLegacyKey) localStorage.removeItem(storageKey);
+        } catch (error) {
+          console.error("Could not remove the previous local visual settings after migration.", error);
+        }
+      }
+
+      function legacyLogoBlob(dataUrl) {
+        if (!dataUrl) return null;
+        if (!/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/i.test(dataUrl)) {
+          throw new Error("O logo antigo tem um formato que não pode ser migrado.");
+        }
+        const [header, encoded] = dataUrl.split(",", 2);
+        const contentType = /^data:(image\/[^;]+)/i.exec(header)?.[1]?.toLowerCase();
+        if (!contentType || !logoMimeTypes.has(contentType)) {
+          throw new Error("O formato do logo antigo não é compatível.");
+        }
+        const decoded = atob(encoded);
+        const bytes = Uint8Array.from(decoded, character => character.charCodeAt(0));
+        if (bytes.byteLength > maxLogoSize) {
+          throw new Error("O logo antigo excede o limite de 2 MB.");
+        }
+        return { blob: new Blob([bytes], { type: contentType }), contentType };
+      }
+
+      async function uploadLogo(userId, file) {
+        if (!logoMimeTypes.has(file.type)) {
+          throw new Error("Selecione um logo PNG, JPG, WEBP ou SVG.");
+        }
+        if (file.size > maxLogoSize) {
+          throw new Error("O logo deve ter no máximo 2 MB.");
+        }
+        const path = `${userId}/${crypto.randomUUID()}`;
+        const { error } = await supabaseClient.storage
+          .from(logoBucket)
+          .upload(path, file, {
+            cacheControl: "3600",
+            contentType: file.type,
+            upsert: false
+          });
+        if (error) throw error;
+        return { path, contentType: file.type };
+      }
+
+      async function signedLogoUrl(path) {
+        if (!path) return "";
+        const { data, error } = await supabaseClient.storage
+          .from(logoBucket)
+          .createSignedUrl(path, 60 * 60 * 24);
+        if (error) throw error;
+        if (!data?.signedUrl) throw new Error("O Supabase não retornou o link temporário do logo.");
+        return data.signedUrl;
+      }
+
+      async function migrateLegacySettings(userId, isManager) {
+        const legacy = readLegacySettings(userId, isManager);
+        if (!legacy) return null;
+
+        let logo = null;
+        if (legacy.logo) {
+          const decoded = legacyLogoBlob(legacy.logo);
+          if (decoded) {
+            const uploaded = await uploadLogo(
+              userId,
+              new File([decoded.blob], "legacy-logo", { type: decoded.contentType })
+            );
+            logo = { ...uploaded, url: await signedLogoUrl(uploaded.path) };
+          }
+        }
+
+        const migrated = {
+          theme: legacy.theme,
+          accent: legacy.accent || null,
+          app_name: legacy.appName,
+          logo_path: logo?.path ?? null,
+          logo_content_type: logo?.contentType ?? null,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient
+          .from(settingsTable)
+          .upsert({ user_id: userId, ...migrated }, { onConflict: "user_id" });
+        if (error) {
+          if (logo?.path) {
+            const { error: cleanupError } = await supabaseClient.storage
+              .from(logoBucket)
+              .remove([logo.path]);
+            if (cleanupError) console.error("Could not remove the uncommitted logo upload.", cleanupError);
+          }
+          throw error;
+        }
+
+        clearLegacySettings(legacy);
+        return {
+          theme: legacy.theme,
+          accent: legacy.accent,
+          logo: logo?.url ?? "",
+          logoPath: logo?.path ?? null,
+          logoContentType: logo?.contentType ?? null,
+          appName: legacy.appName
+        };
+      }
+
+      async function loadSettingsFromSupabase(userId, isManager, requestId) {
+        const { data, error } = await supabaseClient
+          .from(settingsTable)
+          .select("theme,accent,app_name,logo_path,logo_content_type")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) throw error;
+        if (requestId !== settingsRequestId) return;
+
+        let loaded = data
+          ? normalizeSettings(data)
+          : await migrateLegacySettings(userId, isManager);
+        if (!loaded) loaded = { ...currentSettings };
+        if (loaded.logoPath) loaded.logo = await signedLogoUrl(loaded.logoPath);
+        if (requestId !== settingsRequestId || settingsUserId !== userId) return;
+        currentSettings = loaded;
+        applySettings(currentSettings);
+        syncSettingsForm(currentSettings);
+      }
+
+      async function saveSettings(patch, { logoFile = null, removeLogo = false } = {}) {
+        const userId = settingsUserId;
+        if (!userId) throw new Error("Entre em uma conta ativa para salvar as configurações visuais.");
+        const operation = settingsWriteQueue.then(async () => {
+          if (settingsUserId !== userId) throw new Error("A conta mudou antes de salvar as configurações.");
+          const previous = loadSettings();
+          const next = { ...previous, ...patch };
+          let uploaded = null;
+          try {
+            if (logoFile) uploaded = await uploadLogo(userId, logoFile);
+            const logoPath = removeLogo ? null : uploaded?.path ?? next.logoPath;
+            const logoContentType = removeLogo ? null : uploaded?.contentType ?? next.logoContentType;
+            const logo = logoPath ? await signedLogoUrl(logoPath) : "";
+            const { error } = await supabaseClient
+              .from(settingsTable)
+              .upsert({
+                user_id: userId,
+                theme: next.theme,
+                accent: next.accent || null,
+                app_name: next.appName,
+                logo_path: logoPath,
+                logo_content_type: logoContentType,
+                updated_at: new Date().toISOString()
+              }, { onConflict: "user_id" });
+            if (error) throw error;
+            if (settingsUserId !== userId) return;
+
+            currentSettings = { ...next, logo, logoPath, logoContentType };
+            applySettings(currentSettings);
+            syncSettingsForm(currentSettings);
+
+            if (previous.logoPath && previous.logoPath !== logoPath) {
+              const { error: cleanupError } = await supabaseClient.storage
+                .from(logoBucket)
+                .remove([previous.logoPath]);
+              if (cleanupError) console.error("Could not remove the previous logo from Supabase Storage.", cleanupError);
+            }
+          } catch (error) {
+            if (uploaded?.path) {
+              const { error: cleanupError } = await supabaseClient.storage
+                .from(logoBucket)
+                .remove([uploaded.path]);
+              if (cleanupError) console.error("Could not remove the failed logo upload.", cleanupError);
+            }
+            throw error;
+          }
+        });
+        settingsWriteQueue = operation.catch(() => {});
+        return operation;
+      }
+
+      function syncSettingsForm(settings) {
+        appNameInput.value = settings.appName;
+        document.querySelectorAll('input[name="visualAccent"]').forEach(input => {
+          input.checked = input.value === (settings.accent || resetAccentValue);
+        });
+      }
+
+      function setSettingsFormEnabled(enabled) {
+        document.getElementById("visualAppName").disabled = !enabled;
+        document.querySelectorAll('input[name="visualAccent"]').forEach(input => {
+          input.disabled = !enabled;
+        });
+        logoInput.disabled = !enabled;
+        document.getElementById("visualLogoEdit").disabled = !enabled;
+        document.getElementById("visualLogoRemove").disabled = !enabled;
+        const saveButton = document.querySelector("#visualAppNameForm button[type='submit']");
+        if (saveButton) saveButton.disabled = !enabled;
+      }
+
+      function showSettingsError(error, message, title) {
+        console.error(message, error);
+        void mostrarAviso(`${message} ${error.message}`, {
+          titulo: title,
+          intent: "error"
+        });
+      }
+
+      function renderFavicon(logo, logoContentType) {
         const faviconLink = document.getElementById("appFavicon");
         const preview = document.getElementById("visualFaviconImage");
         const source = settingsUserId
@@ -19894,38 +20140,12 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           const appleTouchIcon = document.querySelector('link[rel="apple-touch-icon"]');
           if (appleTouchIcon) appleTouchIcon.href = href;
         };
-        if (!/^data:image\//i.test(source)) {
-          const type = source.split("?")[0].toLowerCase().endsWith(".svg")
+        const type = settingsUserId
+          ? logoContentType || (source.split("?")[0].toLowerCase().endsWith(".svg")
             ? "image/svg+xml"
-            : "image/png";
-          setFavicon(source, type);
-          return;
-        }
-
-        const image = new Image();
-        image.onload = () => {
-          if (requestId !== faviconRenderRequest) return;
-          const size = 180;
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const context = canvas.getContext("2d");
-          if (!context) {
-            console.error("Could not prepare the custom favicon image.");
-            return;
-          }
-          const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
-          const width = image.naturalWidth * scale;
-          const height = image.naturalHeight * scale;
-          context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
-          setFavicon(canvas.toDataURL("image/png"), "image/png");
-        };
-        image.onerror = () => {
-          if (requestId === faviconRenderRequest) {
-            console.error("Could not load the custom favicon image.");
-          }
-        };
-        image.src = source;
+            : "image/png")
+          : "image/svg+xml";
+        setFavicon(source, type);
       }
 
       function renderLogo(logo, appName) {
@@ -20001,55 +20221,54 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
             ? settings.appName || defaultAppName
             : productAppName;
         }
-        renderFavicon(settings.logo);
+        renderFavicon(settings.logo, settings.logoContentType);
         renderLogo(settings.logo, settings.appName);
       }
 
-      function saveSettings(settings) {
-        if (!settingsUserId) throw new Error("Entre em uma conta ativa para salvar as configurações visuais.");
-        localStorage.setItem(`${storageKey}:${settingsUserId}`, JSON.stringify(settings));
-        applySettings(settings);
-      }
-
-      function migrateLegacySettings(userId, isManager) {
-        if (!userId || !isManager) return;
-        try {
-          const legacySettings = localStorage.getItem(storageKey);
-          if (legacySettings === null) return;
-          const accountKey = `${storageKey}:${userId}`;
-          if (localStorage.getItem(accountKey) === null) {
-            localStorage.setItem(accountKey, legacySettings);
-          }
-          localStorage.removeItem(storageKey);
-        } catch (error) {
-          console.error("Could not migrate the legacy visual settings to this account.", error);
-        }
-      }
-
-      const settings = loadSettings();
-      applySettings(settings);
-      const accentInput = settings.accent
-        ? document.querySelector(`input[name="visualAccent"][value="${settings.accent}"]`)
-        : settings.theme === "original"
-          ? document.querySelector(`input[name="visualAccent"][value="${resetAccentValue}"]`)
-          : null;
-      if (accentInput) accentInput.checked = true;
-
       const logoInput = document.getElementById("visualLogoInput");
       const appNameInput = document.getElementById("visualAppName");
-      appNameInput.value = settings.appName;
-      window.addEventListener("studio-account-access", event => {
+      applySettings(currentSettings);
+      syncSettingsForm(currentSettings);
+      setSettingsFormEnabled(false);
+
+      window.addEventListener("studio-account-access", async event => {
+        const requestId = ++settingsRequestId;
         settingsUserId = event.detail?.hasAppAccess && typeof event.detail.userId === "string"
           ? event.detail.userId
           : null;
-        migrateLegacySettings(settingsUserId, Boolean(event.detail?.isManager));
-        const accountSettings = loadSettings();
-        applySettings(accountSettings);
-        appNameInput.value = accountSettings.appName;
-        document.querySelectorAll('input[name="visualAccent"]').forEach(input => {
-          input.checked = input.value === (accountSettings.accent || resetAccentValue);
-        });
         logoInput.value = "";
+        currentSettings = {
+          theme: "original",
+          accent: "",
+          logo: "",
+          logoPath: null,
+          logoContentType: null,
+          appName: defaultAppName
+        };
+        applySettings(currentSettings);
+        syncSettingsForm(currentSettings);
+        const appLogo = document.getElementById("studioAppLogo");
+        if (settingsUserId && appLogo) appLogo.style.visibility = "hidden";
+        if (!settingsUserId) {
+          setSettingsFormEnabled(false);
+          return;
+        }
+
+        setSettingsFormEnabled(false);
+        try {
+          await loadSettingsFromSupabase(
+            settingsUserId,
+            Boolean(event.detail?.isManager),
+            requestId
+          );
+        } catch (error) {
+          if (requestId === settingsRequestId) {
+            if (appLogo) appLogo.style.visibility = "";
+            showSettingsError(error, "Não foi possível carregar a identidade visual do Supabase.", "Erro ao carregar");
+          }
+        } finally {
+          if (requestId === settingsRequestId) setSettingsFormEnabled(Boolean(settingsUserId));
+        }
       });
       document.getElementById("visualAppNameForm").addEventListener("submit", event => {
         event.preventDefault();
@@ -20058,17 +20277,10 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           appNameInput.value = loadSettings().appName;
           return;
         }
-        try {
-          saveSettings({ ...loadSettings(), appName });
-        } catch (error) {
-          appNameInput.value = loadSettings().appName;
-          console.error("Could not save the application name.", error);
-          void mostrarAviso("Não foi possível salvar o nome do aplicativo.", {
-            titulo: "Erro ao salvar",
-            intent: "error"
-          });
-          return;
-        }
+        void saveSettings({ appName }).catch(error => {
+          syncSettingsForm(loadSettings());
+          showSettingsError(error, "Não foi possível salvar o nome do aplicativo no Supabase.", "Erro ao salvar");
+        });
       });
 
       document.getElementById("visualLogoEdit").addEventListener("click", () => {
@@ -20080,59 +20292,42 @@ body:has([role="dialog"][aria-modal="true"]:not(.hidden):not([hidden]):not([aria
           if (!settingsUserId) return;
           const current = loadSettings();
           const resettingColors = input.value === resetAccentValue;
-          const next = resettingColors
-            ? { ...current, theme: "original", accent: "" }
-            : { ...current, accent: input.value };
-          saveSettings(next);
+          void saveSettings({
+            theme: resettingColors ? "original" : current.theme,
+            accent: resettingColors ? "" : input.value
+          }).catch(error => {
+            syncSettingsForm(loadSettings());
+            showSettingsError(error, "Não foi possível salvar as cores no Supabase.", "Erro ao salvar");
+          });
         });
       });
 
       logoInput.addEventListener("change", event => {
         if (!settingsUserId) return;
-        const userId = settingsUserId;
         const file = event.target.files?.[0];
         if (!file) return;
-        if (!file.type.startsWith("image/")) {
-          void mostrarAviso("Selecione uma imagem válida.", {
-            titulo: "Logo inválido",
-            intent: "error"
-          });
-          return;
-        }
-        if (file.size > 2 * 1024 * 1024) {
-          void mostrarAviso("O logo deve ter no máximo 2 MB.", {
-            titulo: "Arquivo muito grande",
-            intent: "error"
-          });
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (settingsUserId !== userId) return;
-          const next = { ...loadSettings(), logo: String(reader.result || "") };
-          saveSettings(next);
+        void saveSettings({}, { logoFile: file }).then(() => {
           void mostrarAviso("Seu logo foi atualizado com sucesso.", {
             titulo: "Logo atualizado",
             intent: "success"
           });
-        };
-        reader.onerror = () => {
-          void mostrarAviso("Não foi possível ler o arquivo.", {
-            titulo: "Erro ao carregar logo",
-            intent: "error"
-          });
-        };
-        reader.readAsDataURL(file);
+        }).catch(error => {
+          showSettingsError(error, "Não foi possível salvar o logo no Supabase.", "Erro ao carregar logo");
+        }).finally(() => {
+          logoInput.value = "";
+        });
       });
 
       document.getElementById("visualLogoRemove").addEventListener("click", () => {
         if (!settingsUserId) return;
-        const next = { ...loadSettings(), logo: "" };
-        saveSettings(next);
-        logoInput.value = "";
-        void mostrarAviso("O logo padrão foi restaurado.", {
-          titulo: "Logo removido",
-          intent: "success"
+        void saveSettings({}, { removeLogo: true }).then(() => {
+          logoInput.value = "";
+          void mostrarAviso("O logo padrão foi restaurado.", {
+            titulo: "Logo removido",
+            intent: "success"
+          });
+        }).catch(error => {
+          showSettingsError(error, "Não foi possível remover o logo do Supabase.", "Erro ao remover logo");
         });
       });
     })();
